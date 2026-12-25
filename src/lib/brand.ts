@@ -8,7 +8,7 @@ export const BRAND = {
   productWord: "Portfolio",
   tagline: "Portfolio pages, the PROBOY way",
   description:
-    "Make a portfolio page with your name on it. Add projects, services and experience through short forms, choose the look and the sections, then publish it to GitHub with one button.",
+    "Make a portfolio page with your name on it. Add projects, services and experience through short forms, pick a look, and publish it to GitHub with one button. This tool was developed by Shahan Ali (PROBOY).",
 
   /** The person behind it. */
   author: "Shahan Ali",
@@ -36,4 +36,4 @@ export const SOCIALS = [
 ] as const;
 
 /** The credit line shown at the foot of every page this app makes. */
-export const credit = `Made by ${BRAND.author} (${BRAND.authorAlias})`;
+export const credit = `This tool was developed by ${BRAND.author} (${BRAND.authorAlias})`;
