@@ -1,0 +1,6 @@
+import { dashboardSecret } from "@/lib/dashboard-token";
+
+export function IntegrationHelp() {
+  const ready = Boolean(dashboardSecret());
+  return <details className="mt-8 rounded-2xl border border-line bg-wash p-6"><summary className="cursor-pointer font-semibold">Connect your main dashboard</summary><div className="mt-4 grid gap-4 text-sm text-muted"><p>{ready ? "The secret is configured. Keep it on your main site's server; never put it in browser JavaScript." : "Set DASHBOARD_SECRET in your environment to enable external access. The key is never shown here."}</p><p><b className="text-ink">JSON analytics:</b> send <code>Authorization: Bearer &lt;DASHBOARD_SECRET&gt;</code> to <code>/api/dashboard/analytics?days=30</code> from your server.</p><p><b className="text-ink">Embed:</b> POST to <code>/api/dashboard/token</code> with the same header and JSON <code>{'{"origin":"https://shahan.is-a.dev"}'}</code>. Use the returned URL as an iframe src. Tokens expire after 15 minutes by default. The same token also works at /dashboard?token=... .</p><p>Add your main dashboard origin to <code>DASHBOARD_ALLOWED_ORIGINS</code> if it is not shahan.is-a.dev. Only that origin can frame the token-protected page.</p></div></details>;
+}

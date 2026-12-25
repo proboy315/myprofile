@@ -1,0 +1,86 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { ImageResponse } from "next/og";
+import { isHex, legible } from "@/lib/color";
+import { LOOKS, type LookId } from "@/lib/looks";
+
+export const SHARE_SIZE = { width: 1200, height: 630 };
+
+const font = (file: string) =>
+  readFile(path.join(process.cwd(), "src/app/fonts", file));
+
+/** The picture chat apps and social sites show next to a link. */
+export async function shareImage({
+  lines,
+  caption,
+  look,
+  accent,
+}: {
+  /** Set as large as they'll fit, with the accent dot after the last one. */
+  lines: string[];
+  caption: string;
+  look: LookId;
+  accent?: string | null;
+}) {
+  const [heavy, medium] = await Promise.all([
+    font("mona-sans-800.woff"),
+    font("mona-sans-500.woff"),
+  ]);
+  const { bg, ink, band, accent: standard } = LOOKS[look];
+  const dot = legible(isHex(accent) ? accent : standard, bg, 3);
+  const longest = Math.max(...lines.map((line) => line.length), 1);
+  const size = Math.min(210, 1010 / (longest * 0.6), 430 / lines.length);
+
+  return new ImageResponse(
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        background: bg,
+        color: ink,
+        fontFamily: "Mona",
+      }}
+    >
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          padding: "0 72px",
+        }}
+      >
+        {lines.map((line, i) => (
+          <div
+            key={i}
+            style={{
+              display: "flex",
+              fontSize: size,
+              fontWeight: 800,
+              lineHeight: 0.98,
+              letterSpacing: "-0.04em",
+            }}
+          >
+            {line}
+            {i === lines.length - 1 && <span style={{ color: dot }}>.</span>}
+          </div>
+        ))}
+        {caption && (
+          <div style={{ marginTop: 34, fontSize: 40, fontWeight: 500 }}>
+            {caption}
+          </div>
+        )}
+      </div>
+      <div style={{ height: 56, background: band }} />
+    </div>,
+    {
+      ...SHARE_SIZE,
+      fonts: [
+        { name: "Mona", data: heavy, weight: 800 },
+        { name: "Mona", data: medium, weight: 500 },
+      ],
+    },
+  );
+}
