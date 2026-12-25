@@ -15,25 +15,15 @@ type Palette = {
 };
 
 export const LOOKS = {
-  /** Near-black maroon, platinum type and gold: the VIP treatment. */
+  /** Royal maroon and gold, the VIP treatment from shahan.is-a.dev. */
   vip: {
     name: "VIP",
-    bg: "#0a0408",
-    ink: "#f7f2ea",
+    bg: "#1a0710",
+    ink: "#f6f6fb",
     accent: "#e4c16f",
-    band: "#120409",
-    bandInk: "#f7f2ea",
-    tint: "#1a0711",
-  },
-  /** The same pairing turned up: royal maroon under the gold. */
-  royal: {
-    name: "Royal",
-    bg: "#9d0f28",
-    ink: "#fff6ec",
-    accent: "#f3dd9b",
-    band: "#5d0716",
-    bandInk: "#fff6ec",
-    tint: "#b8142f",
+    band: "#0f0409",
+    bandInk: "#f6f6fb",
+    tint: "#2b0d19",
   },
   studio: {
     name: "Studio",
