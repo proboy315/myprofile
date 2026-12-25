@@ -6,7 +6,6 @@ import { db } from "@/db";
 import { uniqueViolation } from "@/db/errors";
 import { portfolios, users } from "@/db/schema";
 import { hashPassword, verifyPassword } from "@/lib/password";
-import { recordEvent } from "@/lib/analytics";
 import { allow, clearLimit } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request";
 import { createSession, endSession } from "@/lib/session";
@@ -24,23 +23,12 @@ export async function signUp(
   form: FormData,
 ): Promise<FormState> {
   const parsed = signUpSchema.safeParse({
-    ...readFields(form, [
-      "name",
-      "handle",
-      "email",
-      "password",
-      "role",
-      "look",
-      "typeface",
-      "available",
-      "availabilityNote",
-      "contactForm",
-    ]),
+    ...readFields(form, ["name", "handle", "email", "password", "look"]),
     // Unchecked boxes send nothing, so the list is read straight from the form.
     sections: form.getAll("sections"),
   });
   if (!parsed.success) return invalid(parsed.error);
-  const { name, handle, email, password, ...profile } = parsed.data;
+  const { name, handle, email, password, look, sections } = parsed.data;
 
   if (!(await allow(`signup:${await clientIp()}`, 20, 60 * 60))) {
     return failed(
@@ -50,19 +38,17 @@ export async function signUp(
 
   const passwordHash = await hashPassword(password);
   try {
-    const account = await db.transaction(async (tx) => {
+    const userId = await db.transaction(async (tx) => {
       const [user] = await tx
         .insert(users)
         .values({ email, passwordHash })
         .returning({ id: users.id });
-      const [page] = await tx
+      await tx
         .insert(portfolios)
-        .values({ userId: user.id, handle, name, ...profile })
-        .returning({ id: portfolios.id });
-      return { userId: user.id, portfolioId: page.id };
+        .values({ userId: user.id, handle, name, look, sections });
+      return user.id;
     });
-    await createSession(account.userId);
-    await recordEvent("portfolio_created", account.portfolioId, `/${handle}`);
+    await createSession(userId);
   } catch (error) {
     const constraint = uniqueViolation(error);
     if (constraint?.includes("email")) {
