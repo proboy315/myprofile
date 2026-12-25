@@ -1,10 +1,25 @@
 import "server-only";
-import { createHmac } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import type { AnalyticsData, AnalyticsKind, AnalyticsPeriod } from "@/lib/analytics-types";
 import { mutate, now, readDb, type Bucket, type PortfolioAnalytics } from "@/lib/store";
 
 export const period = (value: string | null | undefined): AnalyticsPeriod =>
   value === "7" ? 7 : value === "90" ? 90 : 30;
+
+/**
+ * Whether the secret-based analytics dashboard is switched on. Kept for older
+ * pages that still import it; the current dashboard lives behind sign-in.
+ */
+export const analyticsEnabled = () => Boolean(process.env.DASHBOARD_SECRET);
+
+/** Timing-safe check of the secret. */
+export function secretMatches(given: string | null | undefined) {
+  const expected = process.env.DASHBOARD_SECRET;
+  if (!expected || !given) return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 const emptyBucket = (): PortfolioAnalytics => ({
   daily: {},
