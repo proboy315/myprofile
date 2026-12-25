@@ -10,10 +10,11 @@ import { Wordmark } from "@/components/wordmark";
 import { BRAND, SOCIALS } from "@/lib/brand";
 import { getAccount } from "@/lib/queries";
 import { siteBase } from "@/lib/request";
-import editor from "../../../public/landing/editor.webp";
-import deployShot from "../../../public/landing/deploying.webp";
-import samplePhone from "../../../public/landing/sample-phone.webp";
-import sampleWide from "../../../public/landing/sample-wide.webp";
+// String paths on purpose: a missing screenshot must never break the build.
+const editor = "/landing/editor.webp";
+const deployShot = "/landing/deploying.webp";
+const samplePhone = "/landing/sample-phone.webp";
+const sampleWide = "/landing/sample-wide.webp";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { metadataBase: siteBase() };
