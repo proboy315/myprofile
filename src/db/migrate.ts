@@ -1,26 +1,23 @@
 import path from "node:path";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { sql } from "drizzle-orm";
-import { connectionPool, pool } from "@/db";
+import { pool } from "@/db";
 
 /** Any fixed number works. It stops two servers migrating at once. */
 const LOCK_ID = 72410331;
 
 async function applyMigrations() {
-  const direct = process.env.DATABASE_URL_UNPOOLED;
-  const migrationPool = direct ? connectionPool(direct, 1) : pool;
-  const client = await migrationPool.connect();
-  const database = drizzle(client);
+  const client = await pool.connect();
   try {
-    await database.execute(sql`select pg_advisory_lock(${LOCK_ID})`);
-    await migrate(database, {
+    await client.query("select pg_advisory_lock($1)", [LOCK_ID]);
+    await migrate(drizzle(client), {
       migrationsFolder: path.join(process.cwd(), "drizzle"),
     });
   } finally {
-    await database.execute(sql`select pg_advisory_unlock(${LOCK_ID})`).catch(() => {});
+    await client
+      .query("select pg_advisory_unlock($1)", [LOCK_ID])
+      .catch(() => {});
     client.release();
-    if (direct) await migrationPool.end();
   }
 }
 
