@@ -64,7 +64,7 @@ export function SaveBar({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <SubmitButton pendingLabel="Saving">{label}</SubmitButton>
         {cancelHref && (
-          <Link href={cancelHref} data-leave className="btn btn-line">
+          <Link href={cancelHref} className="btn btn-line">
             Cancel
           </Link>
         )}
