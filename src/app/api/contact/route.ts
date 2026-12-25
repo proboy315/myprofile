@@ -4,7 +4,6 @@ import { messages, portfolios } from "@/db/schema";
 import { allow } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request";
 import { contactSchema } from "@/lib/validation";
-import { recordEvent } from "@/lib/analytics";
 
 export const dynamic = "force-dynamic";
 
@@ -56,7 +55,6 @@ export async function POST(request: Request) {
   }
 
   await db.insert(messages).values({ ...parsed.data, portfolioId: portfolio.id });
-  await recordEvent("message_received", portfolio.id, `/${handle}`);
   return reply(200, "Message sent.", true);
 }
 
