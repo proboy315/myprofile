@@ -9,14 +9,30 @@ import { Strip } from "@/components/page/strip";
 import { Wordmark } from "@/components/wordmark";
 import { BRAND, SOCIALS } from "@/lib/brand";
 import { getAccount } from "@/lib/queries";
-import { siteBase } from "@/lib/request";
+import { siteOrigin } from "@/lib/request";
 import editor from "../../../public/landing/editor.webp";
 import deployShot from "../../../public/landing/deploying.webp";
 import samplePhone from "../../../public/landing/sample-phone.webp";
 import sampleWide from "../../../public/landing/sample-wide.webp";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { metadataBase: siteBase() };
+  return {
+    metadataBase: new URL(await siteOrigin()),
+    title: { absolute: `${BRAND.product} ${BRAND.productWord}: make a portfolio page with your name on it` },
+    description: BRAND.description,
+    keywords: [
+      "portfolio builder",
+      "make a portfolio",
+      "portfolio page",
+      "developer portfolio",
+      "personal website",
+      "GitHub Pages portfolio",
+      "PROBOY",
+      BRAND.author,
+    ],
+    alternates: { canonical: "/" },
+    openGraph: { url: "/", title: `${BRAND.product} ${BRAND.productWord}`, description: BRAND.description },
+  };
 }
 
 const PARTS = [
@@ -56,9 +72,31 @@ const lead = "mt-5 text-lg leading-relaxed text-[#625e53]";
 export default async function HomePage() {
   const [account, list] = await Promise.all([getAccount(), headers()]);
   const host = list.get("x-forwarded-host") ?? list.get("host") ?? "";
+  const origin = await siteOrigin();
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        name: `${BRAND.product} ${BRAND.productWord}`,
+        url: origin,
+        applicationCategory: "DesignApplication",
+        operatingSystem: "Any (web browser)",
+        description: BRAND.description,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        author: { "@type": "Person", name: BRAND.author, alternateName: BRAND.authorAlias, url: BRAND.site },
+        creator: { "@type": "Person", name: BRAND.author, url: BRAND.site, sameAs: [BRAND.github, BRAND.instagram, BRAND.whatsapp] },
+      },
+      { "@type": "Organization", name: BRAND.authorAlias, url: BRAND.site, founder: { "@type": "Person", name: BRAND.author } },
+    ],
+  };
 
   return (
-    <LookScope initial="marigold">
+    <LookScope initial="studio">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
+      />
       <header className="shell flex min-h-20 flex-wrap items-center justify-between gap-4 py-4">
         <Link href="/" aria-label={`${BRAND.product} ${BRAND.productWord}, home page`}>
           <Wordmark sub={BRAND.tagline} />
@@ -95,8 +133,7 @@ export default async function HomePage() {
                 <h2 className={heading}>A page people can hire you from</h2>
                 <p className={`${lead} lg:text-xl`}>
                   Hania isn&rsquo;t real, but her page is. Click around it, then
-                  picture your own name up there. It uses the same forms and
-                  sections you&rsquo;ll get.
+                  picture your own name up there.
                 </p>
               </div>
               <Link
@@ -110,7 +147,7 @@ export default async function HomePage() {
             <div className="relative mt-12 pb-10 lg:mt-16 lg:pb-16">
               <Image
                 src={sampleWide}
-                alt="Hania Yousaf's example portfolio, with a large portrait, selected work and a contact form"
+                alt="A finished portfolio page for Hania Yousaf, a product designer, with a large portrait on an orange background"
                 sizes="(min-width: 80rem) 76rem, 95vw"
                 className="w-[94%] rounded-2xl border border-[#e4e2da]"
               />
@@ -214,14 +251,9 @@ export default async function HomePage() {
         <div className="shell grid gap-8 py-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <Wordmark sub={BRAND.tagline} />
-            <p className="mt-4 max-w-[32em] text-muted">
-              This tool was developed by {BRAND.author} ({BRAND.authorAlias}), a
-              full-stack and frontend developer in Burewala, Punjab, Pakistan.
-              Every page made with it carries his credit and a link to{" "}
-              <a href={BRAND.site} className="link text-ink" rel="author">
-                shahan.is-a.dev
-              </a>
-              .
+            <p className="mt-4 max-w-[30em] text-muted">
+              Built by {BRAND.author} ({BRAND.authorAlias}), a full-stack and
+              frontend developer in Burewala, Punjab, Pakistan.
             </p>
           </div>
           <nav aria-label="Pages" className="lg:col-span-3">
