@@ -35,5 +35,3 @@ export { UploadSimple } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 export { UserCircle } from "@phosphor-icons/react/dist/ssr/UserCircle";
 export { Warning } from "@phosphor-icons/react/dist/ssr/Warning";
 export { X } from "@phosphor-icons/react/dist/ssr/X";
-
-export { ChartLine } from "@phosphor-icons/react/dist/ssr/ChartLine";
