@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { headers } from "next/headers";
 import { DeployHost } from "@/components/dashboard/deploy-host";
 import { DashboardNav } from "@/components/dashboard/nav";
 import {
   Briefcase,
-  ChartLine,
   EnvelopeSimple,
   GearSix,
   Handshake,
@@ -42,7 +40,6 @@ export default async function DashboardLayout({
 }: {
   children: ReactNode;
 }) {
-  if ((await headers()).get("x-portfolio-embed") === "1") return children;
   const { portfolio } = await requireAccount();
   const [totals, unread] = await Promise.all([
     countItems(portfolio.id),
@@ -74,11 +71,6 @@ export default async function DashboardLayout({
             })),
           ],
           [
-            {
-              href: "/dashboard/analytics",
-              label: "Analytics",
-              icon: <ChartLine aria-hidden />,
-            },
             {
               href: "/dashboard/messages",
               label: "Messages",
