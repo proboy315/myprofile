@@ -5,15 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1798119228433,
+      "when": 1798184416522,
       "tag": "0000_init",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1798184730908,
-      "tag": "0001_analytics",
       "breakpoints": true
     }
   ]
