@@ -1,79 +1,180 @@
 import "server-only";
-import { createHmac } from "node:crypto";
-import { and, asc, count, countDistinct, desc, eq, gte, sql } from "drizzle-orm";
+import { timingSafeEqual } from "node:crypto";
+import { and, count, eq, gte, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { analyticsEvents, deploys, items, messages, portfolios } from "@/db/schema";
-import type { AnalyticsData, AnalyticsKind, AnalyticsPeriod } from "@/lib/analytics-types";
+import {
+  deploys,
+  images,
+  itemKind,
+  items,
+  messages,
+  pageViews,
+  portfolios,
+  users,
+} from "@/db/schema";
 
-export const period = (value: string | null | undefined): AnalyticsPeriod => value === "7" ? 7 : value === "90" ? 90 : 30;
+/**
+ * The analytics dashboard is for the person who runs this app, so it sits
+ * behind one secret instead of a sign-in. Set ANALYTICS_SECRET to a long
+ * random string. Without it the dashboard doesn't exist at all.
+ */
+export const analyticsEnabled = () => Boolean(process.env.ANALYTICS_SECRET);
 
-/** Best-effort: analytics must never block sign-up, publishing or a message. */
-export async function recordEvent(kind: AnalyticsKind, portfolioId: string | null, path = "", extra: { visitorHash?: string; referrer?: string; device?: string; country?: string } = {}) {
-  try {
-    await db.insert(analyticsEvents).values({ kind, portfolioId, path: path.slice(0, 300), ...extra });
-  } catch (error) {
-    console.error("Analytics event not stored", error);
+export function secretMatches(given: string | null | undefined) {
+  const expected = process.env.ANALYTICS_SECRET;
+  if (!expected || !given) return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  // Same length check first, so timingSafeEqual never throws.
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+export type DayCount = { day: string; value: number };
+
+export type Analytics = {
+  generatedAt: string;
+  totals: {
+    users: number;
+    pages: number;
+    published: number;
+    drafts: number;
+    items: number;
+    messages: number;
+    unread: number;
+    deploys: number;
+    images: number;
+    views: number;
+    viewsToday: number;
+  };
+  itemsByKind: Record<string, number>;
+  signups: DayCount[];
+  messagesByDay: DayCount[];
+  viewsByDay: DayCount[];
+  topPages: { handle: string; name: string; views: number; published: boolean }[];
+  latestDeploys: {
+    handle: string;
+    repo: string;
+    stage: string;
+    url: string | null;
+    finishedAt: string | null;
+  }[];
+};
+
+const DAYS = 30;
+
+function fillDays(rows: { day: string; value: number }[]) {
+  const byDay = new Map(rows.map((row) => [row.day, row.value]));
+  const out: DayCount[] = [];
+  for (let i = DAYS - 1; i >= 0; i--) {
+    const date = new Date();
+    date.setUTCDate(date.getUTCDate() - i);
+    const day = date.toISOString().slice(0, 10);
+    out.push({ day, value: byDay.get(day) ?? 0 });
   }
+  return out;
 }
 
-export function visitorHash(ip: string, userAgent: string) {
-  const salt = process.env.ANALYTICS_SALT || process.env.DASHBOARD_SECRET || process.env.DATABASE_URL || process.env.POSTGRES_URL || "portfolio-analytics";
-  return createHmac("sha256", salt).update(`${ip}|${userAgent}`).digest("hex");
-}
+const since = () => {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() - (DAYS - 1));
+  return date.toISOString().slice(0, 10);
+};
 
-export function viewFromRequest(portfolioId: string, path: string, headers: Headers) {
-  const ua = headers.get("user-agent") || "";
-  if (/bot|crawler|spider|headless|lighthouse|preview|facebookexternalhit/i.test(ua)) return Promise.resolve();
-  if (headers.get("purpose") === "prefetch" || headers.get("next-router-prefetch") === "1") return Promise.resolve();
-  const ip = headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip") || "unknown";
-  const ref = headers.get("referer");
-  let referrer = "Direct";
-  try { if (ref) { const host = new URL(ref).host; const self = headers.get("x-forwarded-host") || headers.get("host"); if (host !== self) referrer = host; } } catch { /* invalid referrer */ }
-  const device = /tablet|ipad/i.test(ua) ? "Tablet" : /mobi|android|iphone/i.test(ua) ? "Mobile" : "Desktop";
-  const country = headers.get("x-vercel-ip-country")?.slice(0, 2).toUpperCase() || "";
-  return recordEvent("page_view", portfolioId, path, { visitorHash: visitorHash(ip, ua), referrer, device, country });
-}
+/** Everything the dashboard shows, in one round of queries. */
+export async function getAnalytics(): Promise<Analytics> {
+  const [userCount, pageCount, publishedCount, itemCount, messageCount, unreadCount, deployCount, imageCount, viewCount] =
+    await Promise.all([
+      db.select({ value: count() }).from(users),
+      db.select({ value: count() }).from(portfolios),
+      db.select({ value: count() }).from(portfolios).where(eq(portfolios.published, true)),
+      db.select({ value: count() }).from(items),
+      db.select({ value: count() }).from(messages),
+      db.select({ value: count() }).from(messages).where(sql`${messages.readAt} is null`),
+      db.select({ value: count() }).from(deploys),
+      db.select({ value: count() }).from(images),
+      db.select({ value: sql<number>`coalesce(sum(${pageViews.views}), 0)` }).from(pageViews),
+    ]);
 
-/** Reads real data. `portfolioId` limits an owner's view to their own page. */
-export async function getAnalytics(days: AnalyticsPeriod = 30, portfolioId?: string): Promise<AnalyticsData> {
-  const from = new Date();
-  from.setUTCHours(0, 0, 0, 0);
-  from.setUTCDate(from.getUTCDate() - days + 1);
-  const where = and(gte(analyticsEvents.createdAt, from), portfolioId ? eq(analyticsEvents.portfolioId, portfolioId) : undefined);
-  const viewWhere = and(where, eq(analyticsEvents.kind, "page_view"));
-  const portfolioWhere = portfolioId ? eq(portfolios.id, portfolioId) : undefined;
-  const day = sql<string>`to_char(${analyticsEvents.createdAt} at time zone 'UTC', 'YYYY-MM-DD')`;
-
-  const [totals, published, projectCount, messageCount, deployCount, daily, pages, referrers, devices, countries, activity] = await Promise.all([
-    db.select({ count: count() }).from(portfolios).where(portfolioWhere),
-    db.select({ count: count() }).from(portfolios).where(and(portfolioWhere, eq(portfolios.published, true))),
-    db.select({ count: count() }).from(items).where(and(eq(items.kind, "project"), portfolioId ? eq(items.portfolioId, portfolioId) : undefined)),
-    db.select({ count: count() }).from(messages).where(and(gte(messages.createdAt, from), portfolioId ? eq(messages.portfolioId, portfolioId) : undefined)),
-    db.select({ count: count() }).from(deploys).where(and(eq(deploys.stage, "live"), gte(deploys.createdAt, from), portfolioId ? eq(deploys.portfolioId, portfolioId) : undefined)),
-    db.select({ date: day, views: count(), visitors: countDistinct(analyticsEvents.visitorHash) }).from(analyticsEvents).where(viewWhere).groupBy(day).orderBy(asc(day)),
-    db.select({ path: analyticsEvents.path, name: portfolios.name, views: count() }).from(analyticsEvents).leftJoin(portfolios, eq(portfolios.id, analyticsEvents.portfolioId)).where(viewWhere).groupBy(analyticsEvents.path, portfolios.name).orderBy(desc(count())).limit(8),
-    db.select({ name: analyticsEvents.referrer, views: count() }).from(analyticsEvents).where(viewWhere).groupBy(analyticsEvents.referrer).orderBy(desc(count())).limit(6),
-    db.select({ name: analyticsEvents.device, views: count() }).from(analyticsEvents).where(viewWhere).groupBy(analyticsEvents.device).orderBy(desc(count())).limit(3),
-    db.select({ name: analyticsEvents.country, views: count() }).from(analyticsEvents).where(and(viewWhere, sql`${analyticsEvents.country} <> ''`)).groupBy(analyticsEvents.country).orderBy(desc(count())).limit(6),
-    db.select({ kind: analyticsEvents.kind, path: analyticsEvents.path, name: portfolios.name, at: analyticsEvents.createdAt }).from(analyticsEvents).leftJoin(portfolios, eq(portfolios.id, analyticsEvents.portfolioId)).where(where).orderBy(desc(analyticsEvents.createdAt)).limit(12),
+  const [kinds, signups, messageDays, viewDays, top, latest] = await Promise.all([
+    db
+      .select({ kind: items.kind, value: count() })
+      .from(items)
+      .groupBy(items.kind),
+    db
+      .select({ day: sql<string>`to_char(${users.createdAt}, 'YYYY-MM-DD')`, value: count() })
+      .from(users)
+      .where(gte(users.createdAt, sql`now() - interval '1 day' * ${DAYS - 1}`))
+      .groupBy(sql`to_char(${users.createdAt}, 'YYYY-MM-DD')`),
+    db
+      .select({ day: sql<string>`to_char(${messages.createdAt}, 'YYYY-MM-DD')`, value: count() })
+      .from(messages)
+      .where(gte(messages.createdAt, sql`now() - interval '1 day' * ${DAYS - 1}`))
+      .groupBy(sql`to_char(${messages.createdAt}, 'YYYY-MM-DD')`),
+    db
+      .select({ day: pageViews.day, value: sql<number>`sum(${pageViews.views})` })
+      .from(pageViews)
+      .where(gte(pageViews.day, since()))
+      .groupBy(pageViews.day),
+    db
+      .select({
+        handle: portfolios.handle,
+        name: portfolios.name,
+        published: portfolios.published,
+        views: sql<number>`coalesce(sum(${pageViews.views}), 0)`,
+      })
+      .from(portfolios)
+      .leftJoin(pageViews, eq(pageViews.portfolioId, portfolios.id))
+      .groupBy(portfolios.id)
+      .orderBy(sql`coalesce(sum(${pageViews.views}), 0) desc`)
+      .limit(10),
+    db
+      .select({
+        handle: portfolios.handle,
+        repo: deploys.repo,
+        stage: deploys.stage,
+        url: deploys.liveUrl,
+        finishedAt: deploys.finishedAt,
+      })
+      .from(deploys)
+      .innerJoin(portfolios, eq(portfolios.id, deploys.portfolioId))
+      .orderBy(sql`${deploys.createdAt} desc`)
+      .limit(8),
   ]);
 
-  const dates = Array.from({ length: days }, (_, index) => {
-    const date = new Date(from); date.setUTCDate(date.getUTCDate() + index);
-    const key = date.toISOString().slice(0, 10);
-    const found = daily.find((row) => row.date === key);
-    return { date: key, views: found?.views ?? 0, visitors: found?.visitors ?? 0 };
-  });
-  const [unique] = await db.select({ count: countDistinct(analyticsEvents.visitorHash) }).from(analyticsEvents).where(viewWhere);
+  const itemsByKind = Object.fromEntries(
+    itemKind.enumValues.map((kind) => [kind, 0]),
+  );
+  for (const row of kinds) itemsByKind[row.kind] = row.value;
+
+  const today = new Date().toISOString().slice(0, 10);
+  const views = fillDays(viewDays.map((row) => ({ day: row.day, value: Number(row.value) })));
 
   return {
-    days, scope: portfolioId ? "portfolio" : "all", generatedAt: new Date().toISOString(),
-    totals: { views: dates.reduce((sum, row) => sum + row.views, 0), visitors: unique.count, portfolios: totals[0].count, published: published[0].count, projects: projectCount[0].count, messages: messageCount[0].count, deploys: deployCount[0].count },
-    daily: dates,
-    pages: pages.map((row) => ({ path: row.path, name: row.name || "Portfolio", views: row.views })),
-    referrers: referrers.map((row) => ({ name: row.name || "Direct", views: row.views })),
-    devices: devices.map((row) => ({ name: row.name || "Unknown", views: row.views })),
-    countries: countries.map((row) => ({ name: row.name, views: row.views })),
-    activity: activity.map((row) => ({ kind: row.kind as AnalyticsKind, path: row.path, name: row.name || "Portfolio", at: row.at.toISOString() })),
+    generatedAt: new Date().toISOString(),
+    totals: {
+      users: userCount[0].value,
+      pages: pageCount[0].value,
+      published: publishedCount[0].value,
+      drafts: pageCount[0].value - publishedCount[0].value,
+      items: itemCount[0].value,
+      messages: messageCount[0].value,
+      unread: unreadCount[0].value,
+      deploys: deployCount[0].value,
+      images: imageCount[0].value,
+      views: Number(viewCount[0].value),
+      viewsToday: views.find((row) => row.day === today)?.value ?? 0,
+    },
+    itemsByKind,
+    signups: fillDays(signups),
+    messagesByDay: fillDays(messageDays),
+    viewsByDay: views,
+    topPages: top.map((row) => ({ ...row, views: Number(row.views) })),
+    latestDeploys: latest.map((row) => ({
+      handle: row.handle,
+      repo: row.repo,
+      stage: row.stage,
+      url: row.url,
+      finishedAt: row.finishedAt?.toISOString() ?? null,
+    })),
   };
 }
