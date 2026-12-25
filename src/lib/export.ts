@@ -234,7 +234,7 @@ function variables(data: PageData) {
       ? '"Newsreader","Mona"'
       : data.typeface === "mono"
         ? '"Martian","Mona"'
-        : '"Mona",ui-sans-serif,system-ui,sans-serif';
+        : '"Mona"';
   return [
     Object.entries(style)
       .filter(([key]) => key.startsWith("--"))
@@ -242,8 +242,7 @@ function variables(data: PageData) {
       .join(";"),
     `--gutter:1.25rem`,
     `--font-mona:"Mona"`,
-    // The heading face. Every .display/.heading/.name rule reads this.
-    `--display:${displayFace}`,
+    `--font-face:${displayFace}`,
     // The name is sized as a share of its own line, worked out in fit.ts.
     `--name-size:${name["--stack-size"] ?? 26}`,
     `--name-stretch:${name["--stack-stretch"] ?? "100%"}`,
@@ -313,15 +312,8 @@ ${itemMeta(item) ? `<p class="muted" style="margin:.4rem 0 0">${itemMeta(item)}<
  */
 export async function exportSite(
   data: PageData,
-  /**
-   * `dir` is the folder in the repository. With `flatten`, paths come back
-   * relative to the page itself, which is what the preview route serves.
-   */
-  options: { origin: string; dir: string; flatten?: boolean },
+  options: { origin: string; dir: string },
 ): Promise<DeployFile[]> {
-  const prefix = options.flatten
-    ? ""
-    : `${options.dir}/${data.basePath.slice(1)}/`;
   const { files: pictureFiles, paths } = await collectImages(data);
   const fonts = await fontFiles(data.typeface);
   const src = (image: PageImage | null, depth: number) => {
@@ -379,7 +371,7 @@ ${canContact(data) ? `<a class="btn btn-accent" href="${depth ? "../" : ""}#cont
 
   const footer = `<footer><div class="shell">
 <p style="margin:0">© ${new Date().getFullYear()} ${esc(data.name)}</p>
-<p style="margin:0" class="muted">This page was made with ${esc(BRAND.product)} ${esc(BRAND.productWord)}. This tool was developed by <a class="link" href="${BRAND.site}" rel="author" style="color:inherit">${esc(BRAND.author)} (${esc(BRAND.authorAlias)})</a> · ${esc(BRAND.site.replace(/^https?:\/\//, ""))}</p>
+<p style="margin:0" class="muted">${esc(credit)} · <a class="link" href="${BRAND.site}" rel="author">${esc(BRAND.site.replace(/^https?:\/\//, ""))}</a></p>
 </div></footer>`;
 
   /* ---- the main page ---- */
@@ -639,7 +631,7 @@ ${
 
   return [...pages, ...pictureFiles, ...fonts].map((file) => ({
     ...file,
-    path: `${prefix}${file.path}`,
+    path: `${options.dir}/${data.basePath.slice(1)}/${file.path}`,
   }));
 }
 
