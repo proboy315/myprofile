@@ -34,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   return [
     { url: origin },
+    { url: `${origin}/example` },
     ...pages.map((page) => ({
       url: `${origin}/${page.handle}`,
       lastModified: page.updatedAt,
