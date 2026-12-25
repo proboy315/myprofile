@@ -5,7 +5,6 @@ import { findRepos, saveRepo } from "@/actions/deploy";
 import { setPublished } from "@/actions/page";
 import { ActionButton } from "@/components/action-button";
 import { deployNow } from "@/components/dashboard/deploy-host";
-import { ExportPreview } from "@/components/dashboard/export-preview";
 import { Form, FormMessage, SubmitButton } from "@/components/form";
 import { ArrowUpRight, CircleNotch, Warning } from "@/components/icons";
 import { LocalTime } from "@/components/local-time";
@@ -44,6 +43,7 @@ export function DeployPanel({
   const [found, setFound] = useState<Found>(null);
   const [searching, startSearch] = useTransition();
   const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState(false);
   const target = envRepo ?? repo;
   const showPicker = editing || !target;
 
@@ -197,6 +197,13 @@ GITHUB_SITE_DIR=site          # optional folder in the repo`}
             {busy && <CircleNotch aria-hidden weight="bold" className="spin" />}
             {last?.url ? "Push the latest version" : "Deploy to GitHub"}
           </button>
+          <button
+            type="button"
+            className="btn btn-line min-h-13 px-6"
+            onClick={() => setPreview(true)}
+          >
+            Preview first
+          </button>
           {!envRepo && target && (
             <button
               type="button"
@@ -222,17 +229,38 @@ GITHUB_SITE_DIR=site          # optional folder in the repo`}
         </div>
       )}
 
-      {connected && (
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-5">
-          <ExportPreview />
-          <p className="max-w-[34em] text-[0.9375rem] text-muted">
-            Read the copy first. Your page on this app stays at{" "}
-            <a href={pageUrl} className="link font-medium text-ink">
-              {pageUrl}
-            </a>
-            ; pushing makes a second copy that lives in your repository.
-          </p>
+      {preview && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Preview before pushing"
+          className="fixed inset-0 z-50 grid place-items-center bg-ink/80 p-4"
+          onKeyDown={(event) => event.key === "Escape" && setPreview(false)}
+        >
+          <div className="flex h-[88vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-4">
+              <div>
+                <p className="font-semibold">Preview before you push</p>
+                <p className="text-[0.9375rem] text-muted">This is how the page looks. Nothing has been sent to GitHub yet.</p>
+              </div>
+              <div className="flex gap-2">
+                <a href={pageUrl} target="_blank" rel="noopener noreferrer" className="btn btn-line">Open in a tab</a>
+                <button type="button" className="btn btn-ink" onClick={() => setPreview(false)}>Close preview</button>
+              </div>
+            </div>
+            <iframe src={`${pageUrl}?framed`} title="Preview of your page" className="w-full flex-1 border-0" />
+          </div>
         </div>
+      )}
+
+      {connected && (
+        <p className="mt-4 text-[0.9375rem] text-muted">
+          Your page on this app stays at{" "}
+          <a href={pageUrl} className="link font-medium text-ink">
+            {pageUrl}
+          </a>
+          . Pushing makes a second copy that lives in your repository.
+        </p>
       )}
     </section>
   );
