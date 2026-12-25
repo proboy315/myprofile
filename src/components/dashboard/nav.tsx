@@ -93,7 +93,7 @@ export function DashboardNav(props: Props) {
     <Link
       href="/dashboard"
       aria-label={`${BRAND.product} ${BRAND.productWord}, dashboard`}
-      className="[--dot:#e5132b]"
+      className="[--dot:#e0a800]"
     >
       <Wordmark />
     </Link>

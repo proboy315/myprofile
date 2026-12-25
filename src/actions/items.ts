@@ -1,13 +1,12 @@
 "use server";
 
-import { and, asc, eq, max } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
-import { db } from "@/db";
-import { items } from "@/db/schema";
+import { recordEvent } from "@/lib/analytics";
 import { ownsImage, removeImageIfUnused } from "@/lib/images";
 import { freeSlug, getItem, requireAccount } from "@/lib/queries";
-import { sectionBySlug, sectionByKind } from "@/lib/sections";
+import { sectionByKind, sectionBySlug } from "@/lib/sections";
+import { mutate, newId, now, readDb } from "@/lib/store";
 import {
   failed,
   invalid,
@@ -42,7 +41,7 @@ export async function saveItem(
   const { user, portfolio } = await requireAccount();
   const section = sectionBySlug(slug);
   if (!section || (id !== null && !isId(id))) {
-    return failed("That entry doesn’t exist.");
+    return failed("That entry doesn't exist.");
   }
 
   const parsed = itemSchema(section).safeParse(readFields(form, ITEM_FIELDS));
@@ -54,36 +53,54 @@ export async function saveItem(
     });
   }
 
-  if (id) {
-    const current = await getItem(portfolio.id, section.kind, id);
-    if (!current) {
-      return failed(`This ${section.singular} was deleted in another tab.`);
-    }
-    await db.update(items).set(values).where(eq(items.id, current.id));
+  const db = await readDb();
+  const current = id
+    ? db.items.find(
+        (item) =>
+          item.id === id &&
+          item.portfolioId === portfolio.id &&
+          item.kind === section.kind,
+      )
+    : null;
+  if (id && !current) {
+    return failed(`This ${section.singular} was deleted in another tab.`);
+  }
+
+  if (current) {
+    await mutate((draft) => {
+      const item = draft.items.find((row) => row.id === current.id);
+      if (item) Object.assign(item, values, { updatedAt: now() });
+    });
     if (current.imageId !== values.imageId) {
       await removeImageIfUnused(user.id, current.imageId);
     }
   } else {
-    const [{ last }] = await db
-      .select({ last: max(items.position) })
-      .from(items)
-      .where(
-        and(
-          eq(items.portfolioId, portfolio.id),
-          eq(items.kind, section.kind),
-        ),
-      );
-    await db.insert(items).values({
-      ...values,
-      portfolioId: portfolio.id,
-      kind: section.kind,
-      // Project addresses stay put when the title changes, so shared links keep working.
-      slug:
-        section.kind === "project"
-          ? await freeSlug(portfolio.id, values.title)
-          : null,
-      position: last === null ? 0 : last + 1,
+    const slugForNew =
+      section.kind === "project"
+        ? await freeSlug(portfolio.id, values.title)
+        : null;
+    const position =
+      db.items
+        .filter(
+          (item) =>
+            item.portfolioId === portfolio.id && item.kind === section.kind,
+        )
+        .reduce((highest, item) => Math.max(highest, item.position), -1) + 1;
+    await mutate((draft) => {
+      draft.items.push({
+        id: newId(),
+        portfolioId: portfolio.id,
+        kind: section.kind,
+        slug: slugForNew,
+        ...values,
+        position,
+        createdAt: now(),
+        updatedAt: now(),
+      });
     });
+    if (section.kind === "project") {
+      await recordEvent("project_created", portfolio.id, `/${portfolio.handle}`);
+    }
   }
   redirect(
     `/dashboard/${section.slug}?notice=${id ? "saved" : "added"}`,
@@ -94,18 +111,23 @@ export async function saveItem(
 async function ownItem(id: string) {
   const { user, portfolio } = await requireAccount();
   if (!isId(id)) return null;
-  const [item] = await db
-    .select()
-    .from(items)
-    .where(and(eq(items.id, id), eq(items.portfolioId, portfolio.id)))
-    .limit(1);
-  return item ? { user, item } : null;
+  const item = await getItem(portfolio.id, "project", id);
+  const db = await readDb();
+  const found =
+    item ??
+    db.items.find(
+      (row) => row.id === id && row.portfolioId === portfolio.id,
+    ) ??
+    null;
+  return found ? { user, item: found } : null;
 }
 
 export async function deleteItem(id: string, { leave }: { leave: boolean }) {
   const own = await ownItem(id);
   if (own) {
-    await db.delete(items).where(eq(items.id, own.item.id));
+    await mutate((db) => {
+      db.items = db.items.filter((item) => item.id !== own.item.id);
+    });
     await removeImageIfUnused(own.user.id, own.item.imageId);
     if (leave) {
       redirect(
@@ -120,10 +142,10 @@ export async function deleteItem(id: string, { leave }: { leave: boolean }) {
 export async function setItemPublished(id: string, published: boolean) {
   const own = await ownItem(id);
   if (own) {
-    await db
-      .update(items)
-      .set({ published: published === true })
-      .where(eq(items.id, own.item.id));
+    await mutate((db) => {
+      const item = db.items.find((row) => row.id === own.item.id);
+      if (item) Object.assign(item, { published: published === true, updatedAt: now() });
+    });
   }
   refresh();
 }
@@ -131,25 +153,19 @@ export async function setItemPublished(id: string, published: boolean) {
 /** Swaps an item with its neighbour. */
 export async function moveItem(id: string, direction: "up" | "down") {
   const own = await ownItem(id);
-  if (own) {
-    const { portfolioId, kind } = own.item;
-    await db.transaction(async (tx) => {
-      const rows = await tx
-        .select({ id: items.id, position: items.position })
-        .from(items)
-        .where(and(eq(items.portfolioId, portfolioId), eq(items.kind, kind)))
-        .orderBy(asc(items.position), asc(items.createdAt))
-        .for("update");
-      const from = rows.findIndex((row) => row.id === id);
-      const to = direction === "up" ? from - 1 : from + 1;
-      if (from < 0 || to < 0 || to >= rows.length) return;
-      [rows[from], rows[to]] = [rows[to], rows[from]];
-      for (const [position, row] of rows.entries()) {
-        if (row.position !== position) {
-          await tx.update(items).set({ position }).where(eq(items.id, row.id));
-        }
-      }
+  if (!own) return;
+  const { portfolioId, kind } = own.item;
+  await mutate((db) => {
+    const rows = db.items
+      .filter((item) => item.portfolioId === portfolioId && item.kind === kind)
+      .sort((a, b) => a.position - b.position || a.createdAt.localeCompare(b.createdAt));
+    const from = rows.findIndex((row) => row.id === id);
+    const to = direction === "up" ? from - 1 : from + 1;
+    if (from < 0 || to < 0 || to >= rows.length) return;
+    [rows[from], rows[to]] = [rows[to], rows[from]];
+    rows.forEach((row, position) => {
+      if (row.position !== position) row.position = position;
     });
-  }
+  });
   refresh();
 }

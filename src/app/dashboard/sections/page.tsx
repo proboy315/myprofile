@@ -3,15 +3,15 @@ import { saveSections } from "@/actions/page";
 import { PageTitle, SaveBar } from "@/components/dashboard/parts";
 import { SectionPicker } from "@/components/dashboard/section-picker";
 import { Form } from "@/components/form";
-import type { ItemKind } from "@/db/schema";
+import type { ItemKind } from "@/lib/kinds";
 import { requireAccount } from "@/lib/queries";
-import { itemKind } from "@/db/schema";
+import { KINDS } from "@/lib/kinds";
 
 export const metadata: Metadata = { title: "Sections" };
 
 export default async function SectionsPage() {
   const { portfolio } = await requireAccount();
-  const enabled = itemKind.enumValues.filter((kind) =>
+  const enabled = KINDS.filter((kind) =>
     portfolio.sections.includes(kind),
   ) as ItemKind[];
   return (

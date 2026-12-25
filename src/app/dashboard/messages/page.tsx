@@ -45,7 +45,7 @@ export default async function MessagesPage() {
             email: message.email,
             topic: message.topic,
             body: message.body,
-            sentAt: message.createdAt.toISOString(),
+            sentAt: message.createdAt,
             read: message.readAt !== null,
           }))}
         />

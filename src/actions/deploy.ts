@@ -1,26 +1,34 @@
 "use server";
 
-import { and, desc, eq, inArray } from "drizzle-orm";
 import { refresh } from "next/cache";
-import { db } from "@/db";
-import { deploys, items, portfolios, type DeployFile } from "@/db/schema";
+import { recordEvent } from "@/lib/analytics";
 import { exportSite } from "@/lib/export";
 import {
-  GithubError,
   branchHead,
   createBlob,
   createCommit,
   createTree,
+  githubConnected,
   listRepos,
   pagesBase,
   parseRepo,
   updateBranch,
   type Repo,
 } from "@/lib/github";
-import { requireAccount } from "@/lib/queries";
+import { getPage, requireAccount } from "@/lib/queries";
 import { siteOrigin } from "@/lib/request";
-import { getPage, requireAccount as _require } from "@/lib/queries";
+import {
+  deleteDeploy,
+  mutate,
+  newId,
+  now,
+  putDeploy,
+  readDb,
+  readDeploy,
+} from "@/lib/store";
 import { failed, isId, saved, type FormState } from "@/lib/validation";
+
+export type { Repo } from "@/lib/github";
 
 /** Folder in the repository that holds the exported pages. */
 const dir = () => process.env.GITHUB_SITE_DIR?.trim() || "site";
@@ -33,6 +41,9 @@ export type DeployStep =
   | { ok: true; pushed: number; total: number; done: boolean }
   | { ok: false; message: string };
 export type DeployEnd = { ok: true; url: string } | { ok: false; message: string };
+
+const message = (error: unknown) =>
+  error instanceof Error ? error.message : "Something went wrong.";
 
 export async function findRepos(): Promise<
   { ok: true; repos: Repo[] } | { ok: false; message: string }
@@ -64,38 +75,36 @@ export async function saveRepo(
   } catch (error) {
     return failed(message(error), { githubRepo: message(error) });
   }
-  await db
-    .update(portfolios)
-    .set({ githubRepo: value })
-    .where(eq(portfolios.id, portfolio.id));
+  await mutate((db) => {
+    const page = db.portfolios.find((row) => row.id === portfolio.id);
+    if (page) Object.assign(page, { githubRepo: value, updatedAt: now() });
+  });
   refresh();
   return saved("Repository saved");
 }
 
-const message = (error: unknown) =>
-  error instanceof GithubError || error instanceof Error
-    ? error.message
-    : "Something went wrong.";
-
 /** Loads a deploy run and checks it belongs to the signed-in person. */
 async function own(id: string) {
-  const { user, portfolio } = await requireAccount();
+  const { portfolio } = await requireAccount();
   if (!isId(id)) return null;
-  const [row] = await db
-    .select()
-    .from(deploys)
-    .where(
-      and(eq(deploys.id, id), eq(deploys.portfolioId, portfolio.id)),
-    )
-    .limit(1);
-  return row ? { user, portfolio, deploy: row } : null;
+  const db = await readDb();
+  const deploy = db.deploys.find(
+    (row) => row.id === id && row.portfolioId === portfolio.id,
+  );
+  return deploy ? { portfolio, deploy } : null;
 }
 
 async function fail(id: string, error: unknown) {
-  await db
-    .update(deploys)
-    .set({ stage: "failed", error: message(error), finishedAt: new Date() })
-    .where(eq(deploys.id, id));
+  await mutate((db) => {
+    const deploy = db.deploys.find((row) => row.id === id);
+    if (deploy) {
+      Object.assign(deploy, {
+        stage: "failed",
+        error: message(error),
+        finishedAt: now(),
+      });
+    }
+  });
   return { ok: false as const, message: message(error) };
 }
 
@@ -106,11 +115,9 @@ export async function startDeploy(): Promise<DeployStart> {
   if (!repo) return { ok: false, message: "", needsRepo: true };
 
   const page = await getPage(portfolio.handle);
-  if (!page) {
-    return { ok: false, message: "That page couldn't be read. Try again." };
-  }
+  if (!page) return { ok: false, message: "That page couldn't be read. Try again." };
 
-  let files: DeployFile[];
+  let files;
   try {
     files = await exportSite(page.data, {
       origin: await siteOrigin(),
@@ -120,30 +127,39 @@ export async function startDeploy(): Promise<DeployStart> {
     return { ok: false, message: message(error) };
   }
 
-  // Keep the table small: only the last few runs of each page.
-  const old = await db
-    .select({ id: deploys.id })
-    .from(deploys)
-    .where(eq(deploys.portfolioId, portfolio.id))
-    .orderBy(desc(deploys.createdAt))
-    .limit(20);
-  if (old.length > 4) {
-    await db
-      .delete(deploys)
-      .where(inArray(deploys.id, old.slice(4).map((row) => row.id)));
-  }
+  const id = newId();
+  await putDeploy(id, {
+    files,
+    blobs: files.map(() => null),
+    baseCommit: null,
+    baseTree: null,
+    cursor: 0,
+  });
 
-  const [row] = await db
-    .insert(deploys)
-    .values({
+  // Keep the store tidy: only the last few runs of each page.
+  const old = (await readDb({ fresh: true }))
+    .deploys.filter((row) => row.portfolioId === portfolio.id)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(4)
+    .map((row) => row.id);
+
+  await mutate((db) => {
+    db.deploys = db.deploys.filter((row) => !old.includes(row.id));
+    db.deploys.push({
+      id,
       portfolioId: portfolio.id,
       repo,
       branch: branch(),
-      files,
-      blobs: files.map(() => null),
-    })
-    .returning({ id: deploys.id });
-  return { ok: true, id: row.id, total: files.length, repo };
+      stage: "generated",
+      liveUrl: null,
+      error: null,
+      createdAt: now(),
+      finishedAt: null,
+    });
+  });
+  for (const stale of old) await deleteDeploy(stale);
+
+  return { ok: true, id, total: files.length, repo };
 }
 
 /** Pushes the next file. Called repeatedly so the screen can show real progress. */
@@ -155,38 +171,33 @@ export async function deployPush(id: string): Promise<DeployStep> {
     return { ok: false, message: "That deployment already finished." };
   }
 
-  const index = deploy.blobs.findIndex((sha) => sha === null);
+  const payload = await readDeploy(deploy.id);
+  if (!payload) return { ok: false, message: "The files for that push are missing." };
+
+  const index = payload.blobs.findIndex((sha) => sha === null);
   if (index === -1) {
-    return { ok: true, pushed: deploy.files.length, total: deploy.files.length, done: true };
+    return { ok: true, pushed: payload.files.length, total: payload.files.length, done: true };
   }
 
   try {
     // The base commit is read once, so every file lands in one commit.
-    if (deploy.cursor === 0) {
+    if (payload.cursor === 0) {
       const head = await branchHead(deploy.repo, deploy.branch);
-      await db
-        .update(deploys)
-        .set({ baseCommit: head?.commit ?? null, baseTree: head?.tree ?? null })
-        .where(eq(deploys.id, deploy.id));
-      deploy.baseCommit = head?.commit ?? null;
-      deploy.baseTree = head?.tree ?? null;
+      payload.baseCommit = head?.commit ?? null;
+      payload.baseTree = head?.tree ?? null;
     }
-    const file = deploy.files[index];
+    const file = payload.files[index];
     const content = file.binary
       ? Buffer.from(file.content, "base64")
       : file.content;
-    const sha = await createBlob(deploy.repo, content);
-    const blobs = [...deploy.blobs];
-    blobs[index] = sha;
-    await db
-      .update(deploys)
-      .set({ blobs, cursor: index + 1 })
-      .where(eq(deploys.id, deploy.id));
+    payload.blobs[index] = await createBlob(deploy.repo, content);
+    payload.cursor = index + 1;
+    await putDeploy(deploy.id, payload);
     return {
       ok: true,
       pushed: index + 1,
-      total: deploy.files.length,
-      done: index + 1 === deploy.files.length,
+      total: payload.files.length,
+      done: index + 1 === payload.files.length,
     };
   } catch (error) {
     return await fail(deploy.id, error);
@@ -199,8 +210,9 @@ export async function deployFinish(id: string): Promise<DeployEnd> {
   if (!own_) return { ok: false, message: "That deployment is no longer running." };
   const { deploy, portfolio } = own_;
 
-  const missing = deploy.blobs.findIndex((sha) => sha === null);
-  if (missing !== -1) {
+  const payload = await readDeploy(deploy.id);
+  if (!payload) return { ok: false, message: "The files for that push are missing." };
+  if (payload.blobs.some((sha) => sha === null)) {
     return { ok: false, message: "Some files didn't upload. Start again." };
   }
 
@@ -208,33 +220,44 @@ export async function deployFinish(id: string): Promise<DeployEnd> {
     const { owner, name } = parseRepo(deploy.repo);
     const tree = await createTree(
       deploy.repo,
-      deploy.files.map((file, i) => ({
+      payload.files.map((file, i) => ({
         path: file.path,
         mode: "100644" as const,
         type: "blob" as const,
-        sha: deploy.blobs[i] as string,
+        sha: payload.blobs[i] as string,
       })),
-      deploy.baseTree ?? undefined,
+      payload.baseTree ?? undefined,
     );
     const commit = await createCommit(
       deploy.repo,
       `Update ${portfolio.handle} from ${await siteOrigin()}`,
       tree,
-      deploy.baseCommit ? [deploy.baseCommit] : [],
+      payload.baseCommit ? [payload.baseCommit] : [],
     );
     await updateBranch(
       deploy.repo,
       deploy.branch,
       commit,
-      deploy.baseCommit === null,
+      payload.baseCommit === null,
     );
     const url = `${pagesBase(owner, name)}/${dir()}/${portfolio.handle}/`;
-    await db
-      .update(deploys)
-      .set({ stage: "live", liveUrl: url, finishedAt: new Date(), error: null })
-      .where(eq(deploys.id, deploy.id));
+    await mutate((db) => {
+      const row = db.deploys.find((entry) => entry.id === deploy.id);
+      if (row) {
+        Object.assign(row, {
+          stage: "live",
+          liveUrl: url,
+          finishedAt: now(),
+          error: null,
+        });
+      }
+    });
+    await deleteDeploy(deploy.id);
+    await recordEvent("deploy_succeeded", portfolio.id, `/${portfolio.handle}`);
     return { ok: true, url };
   } catch (error) {
     return await fail(deploy.id, error);
   }
 }
+
+export { githubConnected };

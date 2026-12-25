@@ -1,4 +1,4 @@
-import type { ItemKind } from "@/db/schema";
+import type { ItemKind } from "@/lib/kinds";
 
 export type TextField = {
   label: string;

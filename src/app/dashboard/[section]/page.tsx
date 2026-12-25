@@ -6,7 +6,7 @@ import { ItemList } from "@/components/dashboard/item-list";
 import { PageTitle } from "@/components/dashboard/parts";
 import { Form, FormMessage, SubmitButton, TextField } from "@/components/form";
 import { Plus } from "@/components/icons";
-import type { Item } from "@/db/schema";
+import type { Item } from "@/lib/store";
 import { imageSrc } from "@/lib/images";
 import { listItems, requireAccount } from "@/lib/queries";
 import { sectionBySlug } from "@/lib/sections";

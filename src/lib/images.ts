@@ -1,17 +1,27 @@
 import "server-only";
-import { and, eq, lt, notExists, sql } from "drizzle-orm";
 import sharp from "sharp";
-import { db } from "@/db";
-import { images, items, portfolios } from "@/db/schema";
+import {
+  deleteImage,
+  imageMeta,
+  mutate,
+  newId,
+  now,
+  putImage,
+  readDb,
+} from "@/lib/store";
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const MAX_SIDE = 1800;
-const FORMATS = new Set(["jpeg", "png", "webp", "gif", "heif"]);
+const FORMATS = new Set(["jpeg", "png", "webp", "gif", "heif", "avif"]);
 
 /** Safe to show to the person uploading. */
 export class ImageError extends Error {}
 
 export const imageSrc = (id: string) => `/api/images/${id}`;
+
+const unused = (db: Awaited<ReturnType<typeof readDb>>, id: string) =>
+  !db.items.some((item) => item.imageId === id) &&
+  !db.portfolios.some((portfolio) => portfolio.photoId === id);
 
 /**
  * Re-encodes an upload as WebP. This checks it really is a picture, fixes
@@ -21,7 +31,7 @@ export const imageSrc = (id: string) => `/api/images/${id}`;
 export async function storeImage(userId: string, file: File) {
   const input = Buffer.from(await file.arrayBuffer());
   const unreadable = new ImageError(
-    "That file couldn’t be read as a picture. Use a JPG, PNG or WebP.",
+    "That file couldn't be read as a picture. Use a JPG, PNG or WebP.",
   );
 
   let output: { data: Buffer; info: { width: number; height: number } };
@@ -31,73 +41,59 @@ export async function storeImage(userId: string, file: File) {
     if (!format || !FORMATS.has(format)) throw unreadable;
     output = await picture
       .rotate()
-      .resize({
-        width: MAX_SIDE,
-        height: MAX_SIDE,
-        fit: "inside",
-        withoutEnlargement: true,
-      })
+      .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 82 })
       .toBuffer({ resolveWithObject: true });
   } catch {
     throw unreadable;
   }
 
-  await removeAbandonedImages(userId);
-  const [image] = await db
-    .insert(images)
-    .values({
+  const id = newId();
+  await putImage(
+    id,
+    {
       userId,
       mime: "image/webp",
       width: output.info.width,
       height: output.info.height,
-      data: output.data,
-    })
-    .returning({ id: images.id });
-  return image.id;
+      bytes: output.data.byteLength,
+      createdAt: now(),
+    },
+    output.data.toString("base64"),
+  );
+  await prunePictures(userId);
+  return id;
 }
 
-const isUnused = and(
-  notExists(
-    db
-      .select({ one: sql`1` })
-      .from(items)
-      .where(eq(items.imageId, images.id)),
-  ),
-  notExists(
-    db
-      .select({ one: sql`1` })
-      .from(portfolios)
-      .where(eq(portfolios.photoId, images.id)),
-  ),
-);
-
-/** Deletes a picture after it has been replaced or its item removed. */
+/** Deletes a picture once nothing on the page points at it. */
 export async function removeImageIfUnused(userId: string, id: string | null) {
   if (!id) return;
-  await db
-    .delete(images)
-    .where(and(eq(images.id, id), eq(images.userId, userId), isUnused));
-}
-
-/** Clears uploads from forms that were closed without saving. */
-async function removeAbandonedImages(userId: string) {
-  await db
-    .delete(images)
-    .where(
-      and(
-        eq(images.userId, userId),
-        lt(images.createdAt, sql`now() - interval '1 day'`),
-        isUnused,
-      ),
-    );
+  const db = await readDb({ fresh: true });
+  const meta = imageMeta(db, id);
+  if (!meta || meta.userId !== userId || !unused(db, id)) return;
+  await deleteImage(id);
 }
 
 export async function ownsImage(userId: string, id: string) {
-  const [image] = await db
-    .select({ id: images.id })
-    .from(images)
-    .where(and(eq(images.id, id), eq(images.userId, userId)))
-    .limit(1);
-  return Boolean(image);
+  const db = await readDb();
+  return imageMeta(db, id)?.userId === userId;
+}
+
+/** Clears uploads from forms that were closed without saving. */
+async function prunePictures(userId: string) {
+  const db = await readDb({ fresh: true });
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+  const stale = Object.entries(db.images)
+    .filter(
+      ([id, meta]) =>
+        meta.userId === userId &&
+        Date.parse(meta.createdAt) < cutoff &&
+        unused(db, id),
+    )
+    .map(([id]) => id);
+  if (!stale.length) return;
+  await mutate((draft) => {
+    for (const id of stale) delete draft.images[id];
+  });
+  for (const id of stale) await deleteImage(id);
 }

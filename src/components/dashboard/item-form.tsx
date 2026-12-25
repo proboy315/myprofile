@@ -3,7 +3,7 @@ import { DeleteItem } from "@/components/dashboard/delete-item";
 import { ImageField } from "@/components/dashboard/image-field";
 import { SaveBar } from "@/components/dashboard/parts";
 import { Checkbox, Form, TextArea, TextField } from "@/components/form";
-import type { Item } from "@/db/schema";
+import type { Item } from "@/lib/store";
 import type { Section, TextFieldName } from "@/lib/sections";
 
 /** Short facts go beside the main text on wide screens. */

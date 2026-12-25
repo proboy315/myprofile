@@ -36,7 +36,7 @@ export default async function EditItemPage({ params }: Props) {
           </Link>
         )}
       </PageTitle>
-      <ItemForm key={item.updatedAt.toISOString()} section={section} item={item} />
+      <ItemForm key={item.updatedAt} section={section} item={item} />
     </div>
   );
 }

@@ -1,14 +1,12 @@
 "use server";
 
-import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import { db } from "@/db";
-import { uniqueViolation } from "@/db/errors";
-import { portfolios, users } from "@/db/schema";
+import { recordEvent } from "@/lib/analytics";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { allow, clearLimit } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request";
 import { createSession, endSession } from "@/lib/session";
+import { mutate, newId, now, readDb } from "@/lib/store";
 import {
   failed,
   invalid,
@@ -23,12 +21,23 @@ export async function signUp(
   form: FormData,
 ): Promise<FormState> {
   const parsed = signUpSchema.safeParse({
-    ...readFields(form, ["name", "handle", "email", "password", "look"]),
+    ...readFields(form, [
+      "name",
+      "handle",
+      "email",
+      "password",
+      "role",
+      "look",
+      "typeface",
+      "available",
+      "availabilityNote",
+      "contactForm",
+    ]),
     // Unchecked boxes send nothing, so the list is read straight from the form.
     sections: form.getAll("sections"),
   });
   if (!parsed.success) return invalid(parsed.error);
-  const { name, handle, email, password, look, sections } = parsed.data;
+  const { name, handle, email, password, ...profile } = parsed.data;
 
   if (!(await allow(`signup:${await clientIp()}`, 20, 60 * 60))) {
     return failed(
@@ -36,33 +45,53 @@ export async function signUp(
     );
   }
 
-  const passwordHash = await hashPassword(password);
-  try {
-    const userId = await db.transaction(async (tx) => {
-      const [user] = await tx
-        .insert(users)
-        .values({ email, passwordHash })
-        .returning({ id: users.id });
-      await tx
-        .insert(portfolios)
-        .values({ userId: user.id, handle, name, look, sections });
-      return user.id;
+  const db = await readDb();
+  if (db.users.some((user) => user.email === email)) {
+    return failed("That email already has an account. Sign in instead.", {
+      email: "This email is already registered.",
     });
-    await createSession(userId);
-  } catch (error) {
-    const constraint = uniqueViolation(error);
-    if (constraint?.includes("email")) {
-      return failed("That email already has an account. Sign in instead.", {
-        email: "This email is already registered.",
-      });
-    }
-    if (constraint?.includes("handle")) {
-      return failed("Someone just took that address. Pick another one.", {
-        handle: "This address is taken.",
-      });
-    }
-    throw error;
   }
+  if (db.portfolios.some((page) => page.handle === handle)) {
+    return failed("Someone just took that address. Pick another one.", {
+      handle: "This address is taken.",
+    });
+  }
+
+  const passwordHash = await hashPassword(password);
+  const userId = newId();
+  const portfolioId = newId();
+  const createdAt = now();
+  try {
+    await mutate((draft) => {
+      draft.users.push({ id: userId, email, passwordHash, createdAt });
+      draft.portfolios.push({
+        id: portfolioId,
+        userId,
+        handle,
+        name,
+        ...profile,
+        contactEmail: "",
+        accent: null,
+        intro: "",
+        statement: "",
+        about: "",
+        location: "",
+        photoId: null,
+        links: [],
+        stats: [],
+        headings: {},
+        githubRepo: null,
+        published: false,
+        createdAt,
+        updatedAt: createdAt,
+      });
+    });
+  } catch (error) {
+    console.error("Sign-up failed", error);
+    return failed("We couldn't create the page just now. Try again in a moment.");
+  }
+  await createSession(userId);
+  await recordEvent("portfolio_created", portfolioId, `/${handle}`);
   redirect("/dashboard");
 }
 
@@ -81,15 +110,12 @@ export async function signIn(
     return failed("Too many tries. Wait 15 minutes, then try again.");
   }
 
-  const [user] = await db
-    .select({ id: users.id, passwordHash: users.passwordHash })
-    .from(users)
-    .where(eq(users.email, email))
-    .limit(1);
+  const db = await readDb();
+  const user = db.users.find((row) => row.email === email);
   const matches = await verifyPassword(password, user?.passwordHash);
   if (!user || !matches) {
     return failed(
-      "That email and password don’t match. Check both and try again.",
+      "That email and password don't match. Check both and try again.",
     );
   }
 

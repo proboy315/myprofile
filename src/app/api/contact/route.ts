@@ -1,8 +1,7 @@
-import { eq } from "drizzle-orm";
-import { db } from "@/db";
-import { messages, portfolios } from "@/db/schema";
+import { recordEvent } from "@/lib/analytics";
 import { allow } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request";
+import { mutate, newId, now, readDb } from "@/lib/store";
 import { contactSchema } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -15,10 +14,10 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
   const wantsJson = request.headers.get("accept")?.includes("json");
-  const reply = (status: number, message: string, ok: boolean) =>
+  const reply = (status: number, text: string, ok: boolean) =>
     wantsJson
-      ? Response.json({ ok, message }, { status })
-      : new Response(page(ok, message), {
+      ? Response.json({ ok, message: text }, { status })
+      : new Response(page(ok, text), {
           status,
           headers: { "Content-Type": "text/html; charset=utf-8" },
         });
@@ -38,15 +37,8 @@ export async function POST(request: Request) {
     return reply(400, parsed.error.issues[0]?.message ?? "Check the form.", false);
   }
 
-  const [portfolio] = await db
-    .select({
-      id: portfolios.id,
-      published: portfolios.published,
-      contactForm: portfolios.contactForm,
-    })
-    .from(portfolios)
-    .where(eq(portfolios.handle, handle))
-    .limit(1);
+  const db = await readDb();
+  const portfolio = db.portfolios.find((row) => row.handle === handle);
   if (!portfolio?.contactForm || !portfolio.published) {
     return reply(404, "That page isn't taking messages.", false);
   }
@@ -54,12 +46,21 @@ export async function POST(request: Request) {
     return reply(429, "You've sent a few messages already. Try again in an hour.", false);
   }
 
-  await db.insert(messages).values({ ...parsed.data, portfolioId: portfolio.id });
+  await mutate((draft) => {
+    draft.messages.push({
+      id: newId(),
+      portfolioId: portfolio.id,
+      ...parsed.data,
+      readAt: null,
+      createdAt: now(),
+    });
+  });
+  await recordEvent("message_received", portfolio.id, `/${handle}`);
   return reply(200, "Message sent.", true);
 }
 
 /** Shown when the form posts without JavaScript, which is how exports do it. */
-function page(ok: boolean, message: string) {
+function page(ok: boolean, text: string) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>${ok ? "Message sent" : "Not sent"}</title>
@@ -68,6 +69,6 @@ font:17px/1.6 ui-sans-serif,system-ui,sans-serif;padding:24px}main{max-width:34r
 h1{font-size:clamp(2rem,6vw,3rem);margin:0 0 .5rem;letter-spacing:-.03em}p{color:#c9c6d4;margin:0 0 2rem}
 a{display:inline-block;background:#e4c16f;color:#1a0710;font-weight:700;text-decoration:none;
 padding:.9rem 1.6rem;border-radius:.6rem}</style></head>
-<body><main><h1>${ok ? "Message sent" : "Not sent"}</h1><p>${message}</p>
+<body><main><h1>${ok ? "Message sent" : "Not sent"}</h1><p>${text}</p>
 <a href="javascript:history.back()">Go back</a></main></body></html>`;
 }

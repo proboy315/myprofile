@@ -9,7 +9,7 @@ import {
   TextField,
   useForm,
 } from "@/components/form";
-import { saved, type FormState } from "@/lib/validation";
+import { contactSchema, invalid, readFields, saved, type FormState } from "@/lib/validation";
 
 type Props = {
   /** Missing on the sample page, where nothing is sent. */
@@ -18,7 +18,10 @@ type Props = {
   topics: string[];
 };
 
-const pretend = async () => saved();
+const pretend = async (_state: FormState, form: FormData) => {
+  const parsed = contactSchema.safeParse(readFields(form, ["name", "email", "topic", "body"]));
+  return parsed.success ? saved() : invalid(parsed.error);
+};
 
 export function ContactForm({ action, ownerName, topics }: Props) {
   return (

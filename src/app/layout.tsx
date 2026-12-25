@@ -2,11 +2,12 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { fontVariables } from "@/app/fonts";
 import { BRAND, SOCIALS } from "@/lib/brand";
+import { siteBase } from "@/lib/request";
 import "./globals.css";
 
 export const metadata: Metadata = {
   // Pages with share images replace this with the address they're served from.
-  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  metadataBase: siteBase(),
   title: {
     default: `${BRAND.product} ${BRAND.productWord}: ${BRAND.tagline}`,
     template: `%s | ${BRAND.product} ${BRAND.productWord}`,

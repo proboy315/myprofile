@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check } from "@/components/icons";
-import type { ItemKind } from "@/db/schema";
+import type { ItemKind } from "@/lib/kinds";
 import { cx } from "@/lib/cx";
 import { SECTIONS } from "@/lib/sections";
 

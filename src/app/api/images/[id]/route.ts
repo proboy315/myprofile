@@ -1,6 +1,4 @@
-import { eq } from "drizzle-orm";
-import { db } from "@/db";
-import { images } from "@/db/schema";
+import { readImage } from "@/lib/store";
 import { isId } from "@/lib/validation";
 
 /** Pictures never change once stored, so browsers can keep them for good. */
@@ -19,13 +17,9 @@ export async function GET(
     return new Response(null, { status: 304, headers });
   }
 
-  const [image] = await db
-    .select({ mime: images.mime, data: images.data })
-    .from(images)
-    .where(eq(images.id, id))
-    .limit(1);
+  const image = await readImage(id).catch(() => null);
   if (!image) return new Response("Not found", { status: 404 });
-  return new Response(new Uint8Array(image.data), {
+  return new Response(new Uint8Array(Buffer.from(image.data, "base64")), {
     headers: { ...headers, "Content-Type": image.mime },
   });
 }

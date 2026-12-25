@@ -3,16 +3,10 @@ import { isHex } from "@/lib/color";
 import { handleProblem } from "@/lib/handles";
 import { isLook, isTypeface, type LookId, type TypefaceId } from "@/lib/looks";
 import type { Section, TextField } from "@/lib/sections";
+import { KINDS as ALL_KINDS } from "@/lib/kinds";
 
 /** Every kind of item, in page order. */
-export const KINDS = [
-  "project",
-  "service",
-  "experience",
-  "skill",
-  "credential",
-  "faq",
-] as const;
+export const KINDS = ALL_KINDS;
 
 /** What every form action returns to the form that called it. */
 export type FormState = {
@@ -133,8 +127,18 @@ export const signUpSchema = z.object({
   handle,
   email,
   password,
+  role: text(80),
   look: look.catch("studio"),
+  typeface: z.custom<TypefaceId>(isTypeface, "Pick one of the typefaces.").catch("grotesk"),
   sections: z.array(z.enum(KINDS)).default(() => [...KINDS]),
+  available: checkbox,
+  availabilityNote: text(60),
+  // A box that starts ticked sends nothing when it's unticked, and the form
+  // always sends the field, so an absent value means it was left on.
+  contactForm: z
+    .string()
+    .nullish()
+    .transform((value) => value == null || value === "on"),
 });
 
 export const signInSchema = z.object({

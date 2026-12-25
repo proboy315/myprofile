@@ -1,12 +1,11 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
 import { refresh } from "next/cache";
-import { db } from "@/db";
-import { messages, portfolios } from "@/db/schema";
-import { requireAccount } from "@/lib/queries";
+import { recordEvent } from "@/lib/analytics";
 import { allow } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request";
+import { requireAccount } from "@/lib/queries";
+import { mutate, newId, now, readDb } from "@/lib/store";
 import {
   contactSchema,
   failed,
@@ -31,48 +30,52 @@ export async function sendMessage(
   );
   if (!parsed.success) return invalid(parsed.error);
 
-  const [portfolio] = await db
-    .select({
-      id: portfolios.id,
-      published: portfolios.published,
-      contactForm: portfolios.contactForm,
-    })
-    .from(portfolios)
-    .where(eq(portfolios.handle, String(handle)))
-    .limit(1);
+  const db = await readDb();
+  const portfolio = db.portfolios.find(
+    (row) => row.handle === String(handle).toLowerCase(),
+  );
   if (!portfolio?.contactForm) {
-    return failed("This form isn’t taking messages right now.");
+    return failed("This form isn't taking messages right now.");
   }
   if (!portfolio.published) {
-    return failed("This page is a draft. The form works once it’s published.");
+    return failed("This page is a draft. The form works once it's published.");
   }
   if (!(await allow(`contact:${await clientIp()}:${portfolio.id}`, 5, 3600))) {
-    return failed("You’ve sent a few messages already. Try again in an hour.");
+    return failed("You've sent a few messages already. Try again in an hour.");
   }
 
-  await db
-    .insert(messages)
-    .values({ ...parsed.data, portfolioId: portfolio.id });
+  await mutate((draft) => {
+    draft.messages.push({
+      id: newId(),
+      portfolioId: portfolio.id,
+      ...parsed.data,
+      readAt: null,
+      createdAt: now(),
+    });
+  });
+  await recordEvent("message_received", portfolio.id, `/${handle}`);
   return saved();
 }
 
 export async function markMessage(id: string, read: boolean) {
   const { portfolio } = await requireAccount();
-  if (isId(id)) {
-    await db
-      .update(messages)
-      .set({ readAt: read ? new Date() : null })
-      .where(and(eq(messages.id, id), eq(messages.portfolioId, portfolio.id)));
-  }
+  if (!isId(id)) return;
+  await mutate((db) => {
+    const message = db.messages.find(
+      (row) => row.id === id && row.portfolioId === portfolio.id,
+    );
+    if (message) message.readAt = read ? now() : null;
+  });
   refresh();
 }
 
 export async function deleteMessage(id: string) {
   const { portfolio } = await requireAccount();
-  if (isId(id)) {
-    await db
-      .delete(messages)
-      .where(and(eq(messages.id, id), eq(messages.portfolioId, portfolio.id)));
-  }
+  if (!isId(id)) return;
+  await mutate((db) => {
+    db.messages = db.messages.filter(
+      (row) => !(row.id === id && row.portfolioId === portfolio.id),
+    );
+  });
   refresh();
 }

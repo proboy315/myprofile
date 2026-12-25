@@ -1,6 +1,4 @@
-import { eq } from "drizzle-orm";
-import { db } from "@/db";
-import { portfolios } from "@/db/schema";
+import { readDb } from "@/lib/store";
 import { exportSite } from "@/lib/export";
 import { getPage } from "@/lib/queries";
 import { siteOrigin } from "@/lib/request";
@@ -38,11 +36,8 @@ export async function GET(
   const url = new URL(request.url);
 
   // Which page is theirs comes from their account, never from the request.
-  const [portfolio] = await db
-    .select({ handle: portfolios.handle })
-    .from(portfolios)
-    .where(eq(portfolios.userId, user.id))
-    .limit(1);
+  const db = await readDb();
+  const portfolio = db.portfolios.find((row) => row.userId === user.id);
   const page = portfolio ? await getPage(portfolio.handle) : null;
   if (!page) return new Response("No page to preview yet.", { status: 404 });
 

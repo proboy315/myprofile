@@ -8,6 +8,6 @@ export default function Image() {
   return shareImage({
     lines: ["Your name"],
     caption: "Make a portfolio page with your name on it",
-    look: "vip",
+    look: "marigold",
   });
 }

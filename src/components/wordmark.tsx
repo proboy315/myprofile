@@ -14,7 +14,7 @@ export function Wordmark({
     <span className={cx("inline-flex flex-col", className)}>
       <span className="text-[1.5rem] leading-none font-extrabold tracking-[-0.045em] [font-stretch:112%]">
         {BRAND.product}
-        <span className="text-[var(--dot,#e5132b)]">.</span>
+        <span className="text-[var(--dot,var(--accent))]">.</span>
       </span>
       {sub && (
         <span className="mt-1 text-[0.75rem] leading-none font-medium tracking-[0.14em] text-muted uppercase">

@@ -7,6 +7,7 @@ import {
   HandleForm,
 } from "@/components/dashboard/settings-forms";
 import { requireAccount } from "@/lib/queries";
+import { StorageNote } from "@/components/dashboard/storage-note";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -19,6 +20,7 @@ export default async function SettingsPage() {
     <div className="max-w-[56rem]">
       <PageTitle title="Settings" />
       <div className="mt-10 grid gap-14">
+        <StorageNote />
         <FieldGroup
           title="Page address"
           about="If you change it, links you’ve already shared stop working."

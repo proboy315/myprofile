@@ -1,29 +1,38 @@
 import "server-only";
-import { eq, sql } from "drizzle-orm";
-import { db } from "@/db";
-import { rateLimits } from "@/db/schema";
 
 /**
- * Counts a hit and says whether it's still within the limit. The count lives
- * in Postgres so it holds across restarts and several server instances.
+ * A small in-memory counter. It's per server instance, which is enough to slow
+ * down a brute-force attempt, and it keeps the GitHub store free of a write per
+ * request.
  */
+type Hit = { count: number; resetAt: number };
+
+const hits = new Map<string, Hit>();
+
 export async function allow(key: string, max: number, windowSeconds: number) {
-  const next = sql`now() + make_interval(secs => ${windowSeconds})`;
-  const expired = sql`${rateLimits.resetAt} < now()`;
-  const [row] = await db
-    .insert(rateLimits)
-    .values({ key, count: 1, resetAt: next })
-    .onConflictDoUpdate({
-      target: rateLimits.key,
-      set: {
-        count: sql`case when ${expired} then 1 else ${rateLimits.count} + 1 end`,
-        resetAt: sql`case when ${expired} then ${next} else ${rateLimits.resetAt} end`,
-      },
-    })
-    .returning({ count: rateLimits.count });
-  return row.count <= max;
+  const now = Date.now();
+  const hit = hits.get(key);
+  if (!hit || hit.resetAt <= now) {
+    hits.set(key, { count: 1, resetAt: now + windowSeconds * 1000 });
+    return true;
+  }
+  hit.count += 1;
+  return hit.count <= max;
 }
 
 export async function clearLimit(key: string) {
-  await db.delete(rateLimits).where(eq(rateLimits.key, key));
+  hits.delete(key);
+}
+
+/** Keeps the map from growing without bound. */
+export function pruneLimits() {
+  const now = Date.now();
+  for (const [key, hit] of hits) {
+    if (hit.resetAt <= now) hits.delete(key);
+  }
+}
+
+if (typeof setInterval === "function") {
+  const timer = setInterval(pruneLimits, 10 * 60 * 1000);
+  timer.unref?.();
 }

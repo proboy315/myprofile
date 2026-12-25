@@ -129,6 +129,9 @@ function LeaveGuard({ active }: { active: boolean }) {
       if (link.origin !== location.origin || dialog.current?.contains(link)) {
         return;
       }
+      // A link marked data-leave means "throw these edits away", so it goes
+      // straight there instead of asking a second time.
+      if (link.dataset.leave !== undefined) return;
       event.preventDefault();
       event.stopPropagation();
       setTarget(link.pathname + link.search + link.hash);

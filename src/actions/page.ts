@@ -1,25 +1,25 @@
 "use server";
 
-import { eq } from "drizzle-orm";
 import { refresh } from "next/cache";
-import { db } from "@/db";
-import { portfolios, type Headings } from "@/db/schema";
+import { recordEvent } from "@/lib/analytics";
 import { ownsImage, removeImageIfUnused } from "@/lib/images";
 import { requireAccount } from "@/lib/queries";
 import { FIXED_HEADINGS, SECTIONS } from "@/lib/sections";
+import type { Headings } from "@/lib/kinds";
+import { mutate, now } from "@/lib/store";
 import {
   appearanceSchema,
   failed,
   headingSchema,
   invalid,
+  KINDS,
   MAX_LINKS,
   MAX_STATS,
   profileSchema,
   readFields,
-  sectionsSchema,
-  KINDS,
   readRows,
   saved,
+  sectionsSchema,
   type FormState,
 } from "@/lib/validation";
 
@@ -82,10 +82,11 @@ export async function saveProfile(
     FIXED_HEADINGS.contact,
   );
 
-  await db
-    .update(portfolios)
-    .set({ ...profile, headings })
-    .where(eq(portfolios.id, portfolio.id));
+  await mutate((db) => {
+    const page = db.portfolios.find((row) => row.id === portfolio.id);
+    if (!page) return;
+    Object.assign(page, profile, { headings, updatedAt: now() });
+  });
   if (portfolio.photoId !== profile.photoId) {
     await removeImageIfUnused(user.id, portfolio.photoId);
   }
@@ -102,10 +103,10 @@ export async function saveAppearance(
     readFields(form, ["look", "accent", "typeface"]),
   );
   if (!parsed.success) return invalid(parsed.error);
-  await db
-    .update(portfolios)
-    .set(parsed.data)
-    .where(eq(portfolios.id, portfolio.id));
+  await mutate((db) => {
+    const page = db.portfolios.find((row) => row.id === portfolio.id);
+    if (page) Object.assign(page, parsed.data, { updatedAt: now() });
+  });
   refresh();
   return saved("Appearance saved");
 }
@@ -117,20 +118,19 @@ export async function saveHeading(
 ): Promise<FormState> {
   const { portfolio } = await requireAccount();
   const section = SECTIONS.find((candidate) => candidate.slug === slug);
-  if (!section) return failed("That section doesn’t exist.");
+  if (!section) return failed("That section doesn't exist.");
   const parsed = headingSchema.safeParse(readFields(form, ["heading"]));
   if (!parsed.success) return invalid(parsed.error);
-  await db
-    .update(portfolios)
-    .set({
-      headings: withHeading(
-        portfolio.headings,
-        section.kind,
-        parsed.data.heading,
-        section.heading,
-      ),
-    })
-    .where(eq(portfolios.id, portfolio.id));
+  const headings = withHeading(
+    portfolio.headings,
+    section.kind,
+    parsed.data.heading,
+    section.heading,
+  );
+  await mutate((db) => {
+    const page = db.portfolios.find((row) => row.id === portfolio.id);
+    if (page) Object.assign(page, { headings, updatedAt: now() });
+  });
   refresh();
   return saved("Heading saved");
 }
@@ -146,19 +146,22 @@ export async function saveSections(
   if (!parsed.success) return invalid(parsed.error);
   // Kept in page order, so the stored list always reads the same way.
   const ordered = KINDS.filter((kind) => parsed.data.sections.includes(kind));
-  await db
-    .update(portfolios)
-    .set({ sections: ordered })
-    .where(eq(portfolios.id, portfolio.id));
+  await mutate((db) => {
+    const page = db.portfolios.find((row) => row.id === portfolio.id);
+    if (page) Object.assign(page, { sections: ordered, updatedAt: now() });
+  });
   refresh();
   return saved("Sections saved");
 }
 
 export async function setPublished(published: boolean) {
   const { portfolio } = await requireAccount();
-  await db
-    .update(portfolios)
-    .set({ published: published === true })
-    .where(eq(portfolios.id, portfolio.id));
+  await mutate((db) => {
+    const page = db.portfolios.find((row) => row.id === portfolio.id);
+    if (page) Object.assign(page, { published: published === true, updatedAt: now() });
+  });
+  if (published && !portfolio.published) {
+    await recordEvent("published", portfolio.id, `/${portfolio.handle}`);
+  }
   refresh();
 }

@@ -6,7 +6,7 @@ import { lookVars } from "@/lib/looks";
 export default function NotFound() {
   return (
     <div
-      style={lookVars("vip")}
+      style={lookVars("marigold")}
       className="flex min-h-svh flex-col bg-bg py-7 text-ink"
     >
       <header className="shell">
@@ -26,8 +26,8 @@ export default function NotFound() {
           <Link href="/signup" className="btn btn-accent min-h-13 px-6">
             Create a page
           </Link>
-          <Link href="/example" className="btn btn-line min-h-13 px-6">
-            See an example page
+          <Link href="/proboy" className="btn btn-line min-h-13 px-6">
+            See {BRAND.authorAlias}&rsquo;s page
           </Link>
         </div>
         <ul className="mt-12 flex flex-wrap gap-x-6 gap-y-2 text-muted">

@@ -1,4 +1,7 @@
 import { headers } from "next/headers";
+import { getAnalytics, period } from "@/lib/analytics";
+import { verifyEmbedToken } from "@/lib/dashboard-token";
+import { AnalyticsDashboard } from "@/components/dashboard/analytics-dashboard";
 import Link from "next/link";
 import { githubConnected } from "@/lib/github";
 import { setPublished } from "@/actions/page";
@@ -6,9 +9,10 @@ import { ActionButton } from "@/components/action-button";
 import { CopyLink } from "@/components/dashboard/copy-link";
 import { DeployPanel, PublishButton } from "@/components/dashboard/deploy";
 import { PageTitle } from "@/components/dashboard/parts";
-import { ArrowRight, Check } from "@/components/icons";
+import { ArrowRight, ChartLine, Check } from "@/components/icons";
 import { LocalTime } from "@/components/local-time";
-import type { ItemKind, Portfolio } from "@/db/schema";
+import type { ItemKind } from "@/lib/kinds";
+import type { Portfolio } from "@/lib/store";
 import { cx } from "@/lib/cx";
 import { fitName } from "@/lib/fit";
 import {
@@ -151,12 +155,20 @@ function steps(portfolio: Portfolio, totals: Record<ItemKind, number>) {
   ];
 }
 
-export default async function OverviewPage() {
+export default async function OverviewPage({ searchParams }: PageProps<"/dashboard">) {
+  const query = await searchParams;
+  if (typeof query.token === "string") {
+    const claim = await verifyEmbedToken(query.token);
+    if (!claim) return <main className="mx-auto max-w-xl px-6 py-12"><h1 className="heading text-3xl">This link is private</h1></main>;
+    const data = await getAnalytics(period(typeof query.days === "string" ? query.days : null));
+    return <main className="mx-auto max-w-[76rem] px-5 py-8"><AnalyticsDashboard data={data} basePath="/dashboard" token={query.token}/></main>;
+  }
   const { portfolio } = await requireAccount();
-  const [totals, inbox, deploy, list] = await Promise.all([
+  const [totals, inbox, deploy, analytics, list] = await Promise.all([
     countItems(portfolio.id),
     listMessages(portfolio.id, 3),
     lastDeploy(portfolio.id),
+    getAnalytics(7, portfolio.id),
     headers(),
   ]);
   const connected = githubConnected();
@@ -171,6 +183,7 @@ export default async function OverviewPage() {
         host={list.get("x-forwarded-host") ?? list.get("host") ?? ""}
         connected={connected}
       />
+      <Link href="/dashboard/analytics" className="mt-6 flex items-center gap-4 rounded-2xl border border-line bg-wash p-5 transition-colors hover:border-ink"><span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand"><ChartLine aria-hidden className="size-6"/></span><span className="min-w-0 flex-1"><span className="block font-semibold">Analytics</span><span className="block text-sm text-muted">{analytics.totals.views} views · {analytics.totals.visitors} visitors · last 7 days</span></span><ArrowRight aria-hidden className="shrink-0"/></Link>
       <DeployPanel
         connected={connected}
         envRepo={process.env.GITHUB_REPO?.trim() || null}
@@ -261,7 +274,7 @@ export default async function OverviewPage() {
                       )}
                     </b>
                     <LocalTime
-                      iso={message.createdAt.toISOString()}
+                      iso={message.createdAt}
                       className="text-[0.9375rem] text-muted"
                     />
                   </p>

@@ -1,42 +1,6 @@
 import "server-only";
-import { and, asc, eq, inArray } from "drizzle-orm";
-import { db } from "@/db";
-import { items, portfolios } from "@/db/schema";
 import { BRAND, credit } from "@/lib/brand";
-
-/** Every published page with the items on it, newest edits first. */
-export async function publishedPages() {
-  const rows = await db
-    .select()
-    .from(portfolios)
-    .where(eq(portfolios.published, true))
-    .orderBy(portfolios.updatedAt)
-    .limit(5000);
-  if (!rows.length) return [];
-
-  const found = await db
-    .select()
-    .from(items)
-    .where(
-      and(
-        eq(items.published, true),
-        inArray(items.portfolioId, rows.map((row) => row.id)),
-      ),
-    )
-    .orderBy(asc(items.position), asc(items.createdAt));
-
-  const byPage = new Map<string, typeof found>();
-  for (const item of found) {
-    const list = byPage.get(item.portfolioId) ?? [];
-    list.push(item);
-    byPage.set(item.portfolioId, list);
-  }
-
-  return rows.map((portfolio) => ({
-    portfolio,
-    items: byPage.get(portfolio.id) ?? [],
-  }));
-}
+import { publishedPages } from "@/lib/queries";
 
 /**
  * The plain-text index of every page this app hosts, in the shape AI crawlers

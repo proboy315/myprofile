@@ -1,155 +1,61 @@
 # PROBOY Portfolio
 
-A web app for making a portfolio page with your name on it, by
-[Shahan Ali (PROBOY)](https://shahan.is-a.dev).
+A portfolio builder by [Shahan Ali (PROBOY)](https://shahan.is-a.dev). People sign up, claim an address such as `/their-name`, fill in short forms, and publish a page. A finished example lives at `/example`; Shahan's own page is at `/proboy`.
 
-People sign up, claim an address such as `/their-name`, fill in short forms, and
-publish. Each page can also be pushed to a GitHub repository as plain HTML, so
-GitHub Pages can serve it on its own address.
+**There is no database to set up.** All data — accounts, pages, items, messages, pictures and analytics — is stored as JSON files in a GitHub repository. The same repository can hold the code, so a push redeploys the app with the latest content.
 
-Built with Next.js (App Router), PostgreSQL, Drizzle ORM and Tailwind CSS.
-PROBOY's own page, made with this tool, is served at `/proboy`.
+## Set up (three variables)
 
-## Run it
+| Variable | What it is |
+| --- | --- |
+| `GITHUB_REPO` | `owner/name` of the repository that stores your data. |
+| `GITHUB_TOKEN` | A fine-grained token with **Contents: read and write** on that repository. |
+| `DASHBOARD_SECRET` | A long random string your main website uses to read analytics. |
 
-```bash
-npm install
-npm run dev        # or: npm run build && npm run start
-```
+That's it. No Postgres, no migrations, no other services.
+
+Optional: `SITE_URL` (public origin), `GITHUB_BRANCH` (default `main`), `GITHUB_DATA_DIR` (default `data`), `GITHUB_SITE_DIR` (default `site`), `DASHBOARD_ALLOWED_ORIGINS`, `ANALYTICS_SALT`. See `.env.example`.
+
+Without `GITHUB_REPO` and `GITHUB_TOKEN` the app falls back to local files, which is handy for development but does not survive a redeploy. The dashboard says which one is in use.
 
 ## Deploy to Vercel
 
-The app is ready for Vercel. It keeps no state on disk, so it works with
-serverless functions.
+1. Import the repository into Vercel and choose **Next.js** (`vercel.json` is included).
+2. Add the three variables above in **Settings → Environment Variables**.
+3. Deploy. The server creates `data/db.json` on the first change; nothing else is needed.
 
-1. Push this repository to GitHub.
-2. In Vercel, **Add New → Project** and import it. The framework is detected
-   from `vercel.json`; no settings need changing.
-3. Add a hosted PostgreSQL database (Neon, Supabase, Railway, …) and put its
-   connection string in `DATABASE_URL`. The app creates its tables when it
-   starts.
-4. Set these environment variables in Vercel, then deploy:
+Data files live at `data/db.json`, `data/uploads/<id>.json` (pictures) and `data/deploys/<id>.json` (temporary, while a page is being pushed).
 
-   | Name               | Value                                             |
-   | ------------------ | ------------------------------------------------- |
-   | `DATABASE_URL`     | Your PostgreSQL connection string                 |
-   | `SITE_URL`         | `https://your-app.vercel.app` (or your domain)    |
-   | `GITHUB_TOKEN`     | Personal access token, Contents read/write        |
-   | `GITHUB_REPO`      | `owner/name` (optional)                           |
-   | `ANALYTICS_SECRET` | A long random string, e.g. `openssl rand -hex 32` |
+## How the data is written
 
-5. Open `/analytics` and enter the secret once. It is remembered in a cookie.
+Reads are cached for a moment. Writes read the newest copy, apply the change, and put it back with the file's SHA, retrying if GitHub reports a conflict. Writes are also serialised inside a server instance. Pictures are re-encoded to WebP in the browser's request, stripped of metadata such as GPS, and stored as their own files so the main file stays small.
 
-`SITE_URL` matters: it is used for the address in share links, the sitemap and
-the canonical URLs. Without it the app falls back to `http://localhost:3000`.
+## Analytics and your main dashboard
 
-## Analytics
+- `/dashboard/analytics` — the owner's own numbers.
+- `GET /api/dashboard/analytics?days=30` — aggregate analytics for your main site. Send `Authorization: Bearer <DASHBOARD_SECRET>` from your server. Add `&handle=someone` for one portfolio. Without the secret it returns 503; wrong credentials return 401. No CORS, so browser scripts can't read it.
+- `POST /api/dashboard/token` — same header, JSON `{"origin":"https://shahan.is-a.dev","ttlSeconds":900}`. Returns a signed `/dashboard/embed?token=...` URL (and a `/dashboard?token=...` alias) that only the listed origin can frame. Tokens expire, default 15 minutes.
 
-`/analytics` is a private dashboard for the person who runs the app, built so
-it can be shown inside another dashboard. It is protected by
-`ANALYTICS_SECRET`; without the secret, or with the wrong one, there is
-nothing to see.
+Tracked: page views, anonymous unique visitors, referrers (hostname only), device class, optional Vercel country, sign-ups, publishes, projects, messages and deploys. Bots and owner previews are excluded. No cookies are used for tracking; visitor counts use salted hashes. Deleting an account removes its analytics.
 
-- **In a browser or an iframe:** open `/analytics?key=YOUR_SECRET` once. The
-  secret is stored in a cookie and removed from the address.
-- **From another app:** fetch the same numbers as JSON:
+## Deploying a page to GitHub Pages
 
-  ```bash
-  curl -H "Authorization: Bearer $ANALYTICS_SECRET" https://your-app/api/analytics
-  ```
+The dashboard can push a static copy of a page (HTML, pictures and fonts) into `GITHUB_SITE_DIR/<handle>/` in the same repository, in one commit, with a preview of exactly what will be sent. Point GitHub Pages at that folder and the page is live on its own address.
 
-  Wrong guesses are rate limited, and the comparison is timing-safe.
+## SEO
 
-It shows accounts, pages, items by section, messages, deploys, and 30 days of
-signups, page views and messages. Page views are counted as one number per
-page per day, with nothing about who visited.
+`/sitemap.xml`, `/llms.txt`, `/llms-full.txt` and `/ai.txt` are generated from published pages on every request. They are marked `noindex` and are not linked in the UI. Drafts never appear in them. Public pages carry JSON-LD, canonical URLs, Open Graph and Twitter tags.
 
-The server creates and updates its own tables when it starts, from the SQL files
-in `drizzle/`.
+## Commands
 
-## Environment variables
+```bash
+npm run dev            # develop
+npm run build          # production build
+npx next typegen       # regenerate route types
+npm exec tsc -- --noEmit --pretty false
+npm exec eslint -- .
+```
 
-| Name              | Needed   | What it does                                                          |
-| ----------------- | -------- | --------------------------------------------------------------------- |
-| `DATABASE_URL`    | Yes      | PostgreSQL connection string                                          |
-| `SITE_URL`        | Optional | Public address, e.g. `https://shahan.is-a.dev`, used in share links    |
-| `GITHUB_TOKEN`    | Optional | Personal access token that enables pushing pages to GitHub            |
-| `GITHUB_REPO`     | Optional | `owner/name` to push to. Without it, each person picks their own       |
-| `GITHUB_BRANCH`   | Optional | Branch to push to. Default `main`                                      |
-| `GITHUB_SITE_DIR` | Optional | Folder in the repository. Default `site`                               |
-| `GITHUB_API_URL`  | Optional | For GitHub Enterprise, or a stand-in while testing                     |
-| `ANALYTICS_SECRET`| Optional | Unlocks `/analytics` and `/api/analytics`. Without it they don't exist   |
+Health check: `/api/health` reports whether storage is connected.
 
-Without `GITHUB_TOKEN` the dashboard explains what to add and hides the Deploy
-button; everything else keeps working.
-
-### The token
-
-A fine-grained personal access token needs **Contents: read and write** on the
-one repository you want to publish to. GitHub Pages has to be switched on for
-that repository once, under Settings → Pages.
-
-Pushing writes only inside `GITHUB_SITE_DIR/<handle>/`, and it makes a single
-commit, so nothing else in the repository is touched and the page changes all at
-once rather than half way through.
-
-## What people get
-
-- **Sign in** — create an account, sign in and out, change email or password,
-  delete the account. Passwords are hashed with scrypt; sessions hold only a
-  hash of their token.
-- **Items** — projects, services, experience, skills, credentials and questions
-  each have pages to create, edit, reorder, hide and delete.
-- **Sections** — choose which parts the page has, while signing up or later.
-  Turning one off keeps its items saved.
-- **Appearance** — nine looks, a custom accent colour and three heading
-  typefaces, with a live preview. Colours that would be unreadable are adjusted
-  automatically.
-- **Pictures** — uploads are re-encoded to WebP, resized, and stripped of
-  metadata such as the GPS position phones embed.
-- **Messages** — the contact form on a page, and on its exported copy, delivers
-  to the dashboard inbox.
-- **Deploy** — pushes a self-contained HTML copy, with its pictures and fonts,
-  to the repository.
-
-Pages stay private until published. The name at the top of every page is sized
-from the font's own measurements, so it fills its line whether it is short or
-long, in any script.
-
-## Change the database
-
-1. Edit `src/db/schema.ts`.
-2. Run `npx drizzle-kit generate` and commit the new file in `drizzle/`.
-3. Restart the server. It applies anything new on start.
-
-Migrations are written to be safe to run twice, and to add columns to databases
-that already have the tables.
-
-## Where things are
-
-| Path                          | What's there                                            |
-| ----------------------------- | ------------------------------------------------------- |
-| `src/app/(home)`              | Landing page                                            |
-| `src/app/[handle]`            | Public pages, project pages and their share images       |
-| `src/app/proboy`              | PROBOY's own page, from `src/lib/proboy.ts`             |
-| `src/app/dashboard`           | Everything behind sign-in                                |
-| `src/actions`                 | Server actions; each checks the session and ownership    |
-| `src/lib/sections.ts`         | The sections of a page, their fields and their wording   |
-| `src/lib/looks.ts`            | Colour looks, typefaces and contrast guarantees          |
-| `src/lib/fit.ts`              | Sizes any name to fill its line                          |
-| `src/lib/export.ts`           | Builds the static site a deploy pushes                   |
-| `src/lib/github.ts`           | GitHub Git API: blobs, tree, commit, branch              |
-| `src/components/dashboard/deploy-host.tsx` | Drives the deploying screen                |
-
-To add a kind of section, add it to `itemKind` in the schema, describe its fields
-in `sections.ts`, and give it a component in `src/components/page/sections.tsx`.
-The list, create, edit and delete pages all come from that description.
-
-## Not included
-
-- **Password reset by email.** It needs an email provider. Signed-in people can
-  change their password in Settings.
-- **Email alerts for new messages.** Messages appear in the dashboard inbox.
-
-Fonts are Mona Sans, Newsreader and Martian Mono, under the SIL Open Font
-License, and are served from this app rather than a third party.
+This tool was developed by Shahan Ali (PROBOY). Every page it makes carries his credit and a link to https://shahan.is-a.dev.

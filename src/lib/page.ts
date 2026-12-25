@@ -1,4 +1,4 @@
-import type { ItemKind, ProfileLink, ProfileStat } from "@/db/schema";
+import type { ItemKind, ProfileLink, ProfileStat } from "@/lib/kinds";
 import type { LookId, TypefaceId } from "@/lib/looks";
 
 export type PageImage = {
