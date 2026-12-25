@@ -65,6 +65,13 @@ CREATE TABLE IF NOT EXISTS "messages" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "page_views" (
+	"portfolio_id" uuid NOT NULL,
+	"day" date NOT NULL,
+	"views" integer DEFAULT 1 NOT NULL,
+	CONSTRAINT "page_views_portfolio_id_day_pk" PRIMARY KEY("portfolio_id","day")
+);
+--> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "portfolios" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" uuid NOT NULL,
@@ -147,6 +154,12 @@ EXCEPTION
 END $$;
 --> statement-breakpoint
 DO $$ BEGIN
+ ALTER TABLE "page_views" ADD CONSTRAINT "page_views_portfolio_id_portfolios_id_fk" FOREIGN KEY ("portfolio_id") REFERENCES "public"."portfolios"("id") ON DELETE cascade ON UPDATE no action;
+EXCEPTION
+ WHEN duplicate_object THEN null;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
  ALTER TABLE "portfolios" ADD CONSTRAINT "portfolios_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
 EXCEPTION
  WHEN duplicate_object THEN null;
@@ -174,6 +187,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS "items_portfolio_slug_idx" ON "items" USING bt
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "messages_portfolio_created_idx" ON "messages" USING btree ("portfolio_id","created_at");
 --> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "page_views_day_idx" ON "page_views" USING btree ("day");
+--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "sessions_user_idx" ON "sessions" USING btree ("user_id");
 
 -- Added after the first release. These run on databases that already have the
@@ -191,4 +206,19 @@ EXCEPTION
  WHEN duplicate_column THEN null;
 END $$;
 --> statement-breakpoint
-ALTER TABLE "portfolios" ALTER COLUMN "look" SET DEFAULT 'vip';
+ALTER TABLE "portfolios" ALTER COLUMN "look" SET DEFAULT 'studio';
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "page_views" (
+	"portfolio_id" uuid NOT NULL,
+	"day" date NOT NULL,
+	"views" integer DEFAULT 1 NOT NULL,
+	CONSTRAINT "page_views_portfolio_id_day_pk" PRIMARY KEY("portfolio_id","day")
+);
+--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "page_views_day_idx" ON "page_views" USING btree ("day");
+--> statement-breakpoint
+DO $$ BEGIN
+ ALTER TABLE "page_views" ADD CONSTRAINT "page_views_portfolio_id_portfolios_id_fk" FOREIGN KEY ("portfolio_id") REFERENCES "public"."portfolios"("id") ON DELETE cascade ON UPDATE no action;
+EXCEPTION
+ WHEN duplicate_object THEN null;
+END $$;
