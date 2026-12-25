@@ -2,11 +2,13 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   customType,
+  date,
   index,
   integer,
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -242,22 +244,24 @@ export const deploys = pgTable(
   ],
 );
 
-/** Privacy-friendly analytics: no raw IP, email, cookies or user agent stored. */
-export const analyticsEvents = pgTable("analytics_events", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  portfolioId: uuid("portfolio_id").references(() => portfolios.id, { onDelete: "cascade" }),
-  kind: text("kind").notNull(),
-  path: text("path").notNull().default(""),
-  visitorHash: text("visitor_hash"),
-  referrer: text("referrer").notNull().default(""),
-  device: text("device").notNull().default(""),
-  country: text("country").notNull().default(""),
-  createdAt: createdAt(),
-}, (table) => [
-  index("analytics_created_idx").on(table.createdAt),
-  index("analytics_portfolio_created_idx").on(table.portfolioId, table.createdAt),
-  index("analytics_kind_created_idx").on(table.kind, table.createdAt),
-]);
+/**
+ * One row per page per day. Only counts are kept, never who visited, so this
+ * can't be used to follow anyone. Powers the analytics dashboard.
+ */
+export const pageViews = pgTable(
+  "page_views",
+  {
+    portfolioId: uuid("portfolio_id")
+      .notNull()
+      .references(() => portfolios.id, { onDelete: "cascade" }),
+    day: date("day").notNull(),
+    views: integer("views").notNull().default(1),
+  },
+  (table) => [
+    primaryKey({ columns: [table.portfolioId, table.day] }),
+    index("page_views_day_idx").on(table.day),
+  ],
+);
 
 /* ---------------------------------------------------------------- plumbing */
 
