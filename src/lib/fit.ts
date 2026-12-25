@@ -84,7 +84,7 @@ function glyphs(text: string) {
  * Leaves air for kerning and for the pixel rounding that happens once the type
  * gets small, which would otherwise push a long name past its line.
  */
-const LINE = 93;
+const LINE = 95;
 
 function fitLines(lines: string[], face: TypefaceId, maxSize: number) {
   const masters = MASTERS[face];
