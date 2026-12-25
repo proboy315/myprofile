@@ -249,7 +249,6 @@ export const getPage = cache(async (handle: string) => {
   ]);
   return {
     data: toPageData(portfolio, rows, find),
-    portfolioId: portfolio.id,
     published: portfolio.published,
     isOwner,
   };
