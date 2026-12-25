@@ -16,6 +16,7 @@ import {
   SquaresFour,
   Toolbox,
   ListDashes,
+  PlugsConnected,
   UserCircle,
 } from "@/components/icons";
 import { Toaster } from "@/components/toaster";
@@ -78,6 +79,11 @@ export default async function DashboardLayout({
               href: "/dashboard/analytics",
               label: "Analytics",
               icon: <ChartLine aria-hidden />,
+            },
+            {
+              href: "/dashboard/integration",
+              label: "Integration",
+              icon: <PlugsConnected aria-hidden />,
             },
             {
               href: "/dashboard/messages",
