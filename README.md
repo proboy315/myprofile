@@ -20,7 +20,7 @@ Without `GITHUB_REPO` and `GITHUB_TOKEN` the app falls back to local files, whic
 
 ## Deploy to Vercel
 
-1. Import the repository into Vercel and choose **Next.js** (`vercel.json` is included).
+1. Import the repository into Vercel and choose **Next.js** (`vercel.json` is included). Its install command is `npm install --no-audit --no-fund`, so a missing or not-yet-committed `package-lock.json` will not fail the build with the `npm ci` lockfile error. For reproducible deployments, still run `npm install` locally and commit both `package.json` and `package-lock.json`. If Vercel still runs `npm ci`, open Project Settings → Build and Deployment and clear/disable any Install Command override.
 2. Add the three variables above in **Settings → Environment Variables**.
 3. Deploy. The server creates `data/db.json` on the first change; nothing else is needed.
 
@@ -31,6 +31,9 @@ Data files live at `data/db.json`, `data/uploads/<id>.json` (pictures) and `data
 Reads are cached for a moment. Writes read the newest copy, apply the change, and put it back with the file's SHA, retrying if GitHub reports a conflict. Writes are also serialised inside a server instance. Pictures are re-encoded to WebP in the browser's request, stripped of metadata such as GPS, and stored as their own files so the main file stays small.
 
 ## Analytics and your main dashboard
+
+**Start in the dashboard:** after signing in, open `/dashboard/integration`. It contains the complete copy-ready guide for the developer or agent who maintains your main website: architecture, environment variables, endpoint contracts, server-side code, iframe embedding, placement in the admin panel, error fixes and acceptance tests.
+
 
 - `/dashboard/analytics` — the owner's own numbers.
 - `GET /api/dashboard/analytics?days=30` — aggregate analytics for your main site. Send `Authorization: Bearer <DASHBOARD_SECRET>` from your server. Add `&handle=someone` for one portfolio. Without the secret it returns 503; wrong credentials return 401. No CORS, so browser scripts can't read it.
