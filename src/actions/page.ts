@@ -5,7 +5,6 @@ import { refresh } from "next/cache";
 import { db } from "@/db";
 import { portfolios, type Headings } from "@/db/schema";
 import { ownsImage, removeImageIfUnused } from "@/lib/images";
-import { recordEvent } from "@/lib/analytics";
 import { requireAccount } from "@/lib/queries";
 import { FIXED_HEADINGS, SECTIONS } from "@/lib/sections";
 import {
@@ -161,6 +160,5 @@ export async function setPublished(published: boolean) {
     .update(portfolios)
     .set({ published: published === true })
     .where(eq(portfolios.id, portfolio.id));
-  if (published && !portfolio.published) await recordEvent("published", portfolio.id, `/${portfolio.handle}`);
   refresh();
 }
