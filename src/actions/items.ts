@@ -6,7 +6,6 @@ import { redirect, RedirectType } from "next/navigation";
 import { db } from "@/db";
 import { items } from "@/db/schema";
 import { ownsImage, removeImageIfUnused } from "@/lib/images";
-import { recordEvent } from "@/lib/analytics";
 import { freeSlug, getItem, requireAccount } from "@/lib/queries";
 import { sectionBySlug, sectionByKind } from "@/lib/sections";
 import {
@@ -85,7 +84,6 @@ export async function saveItem(
           : null,
       position: last === null ? 0 : last + 1,
     });
-    if (section.kind === "project") await recordEvent("project_created", portfolio.id, `/${portfolio.handle}`);
   }
   redirect(
     `/dashboard/${section.slug}?notice=${id ? "saved" : "added"}`,
