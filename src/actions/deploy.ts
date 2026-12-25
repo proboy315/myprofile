@@ -3,7 +3,6 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { db } from "@/db";
-import { recordEvent } from "@/lib/analytics";
 import { deploys, items, portfolios, type DeployFile } from "@/db/schema";
 import { exportSite } from "@/lib/export";
 import {
@@ -234,7 +233,6 @@ export async function deployFinish(id: string): Promise<DeployEnd> {
       .update(deploys)
       .set({ stage: "live", liveUrl: url, finishedAt: new Date(), error: null })
       .where(eq(deploys.id, deploy.id));
-    await recordEvent("deploy_succeeded", portfolio.id, `/${portfolio.handle}`);
     return { ok: true, url };
   } catch (error) {
     return await fail(deploy.id, error);
