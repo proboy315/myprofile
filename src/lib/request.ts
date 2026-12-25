@@ -19,31 +19,8 @@ export async function isSecureRequest() {
   );
 }
 
-/**
- * The address this app is served from. `SITE_URL` wins when it holds a real
- * address, so canonical links and the sitemap say the public name rather than
- * whatever a proxy passed through. It is often set to an empty string, so an
- * unusable value falls back to the request's own host.
- */
-function configured() {
-  const raw = process.env.SITE_URL?.trim();
-  if (!raw) return null;
-  try {
-    return new URL(raw);
-  } catch {
-    return null;
-  }
-}
-
-/** For `metadataBase`, which has to be a URL and is read while building. */
-export function siteBase() {
-  return configured() ?? new URL("http://localhost:3000");
-}
-
-/** Origin for absolute links in metadata, sitemaps and the AI indexes. */
+/** Origin for absolute links in metadata, sitemaps and share images. */
 export async function siteOrigin() {
-  const own = configured();
-  if (own) return own.origin;
   const list = await headers();
   const host =
     first(list.get("x-forwarded-host")) ?? list.get("host") ?? "localhost:3000";
