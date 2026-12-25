@@ -7,7 +7,6 @@ import { messages, portfolios } from "@/db/schema";
 import { requireAccount } from "@/lib/queries";
 import { allow } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request";
-import { recordEvent } from "@/lib/analytics";
 import {
   contactSchema,
   failed,
@@ -54,7 +53,6 @@ export async function sendMessage(
   await db
     .insert(messages)
     .values({ ...parsed.data, portfolioId: portfolio.id });
-  await recordEvent("message_received", portfolio.id, `/${handle}`);
   return saved();
 }
 
