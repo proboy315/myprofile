@@ -165,6 +165,9 @@ Deployment prerequisite:
 - The Portfolio app's vercel.json uses installCommand "npm install --no-audit --no-fund", so deployment does not fail when package-lock.json is missing and npm ci cannot run.
 - For reproducible builds, run npm install locally and commit package.json plus package-lock.json.
 - If Vercel still runs npm ci, clear/disable any Install Command override in Vercel Project Settings -> Build and Deployment.
+- If a build reports missing local .woff2/.webp files, replace the complete updated source: fonts now come from installed @fontsource packages and images from src/lib/bundled-media.ts plus src/lib/media.ts. Do not copy only individual old files.
+- The old /analytics, /analytics/unlock, and /api/analytics routes have compatibility replacements. Replace all three if you see missing analyticsEnabled or secretMatches exports.
+- After installation run node scripts/check-deployment.mjs; Vercel also runs this before next build.
 
 Security rules:
 - DASHBOARD_SECRET is server-only.
@@ -286,6 +289,17 @@ Do not modify the Portfolio app's GitHub data format. Do not expose its GitHub t
           <code> package-lock.json</code> dono commit karo. Agar Vercel phir bhi <code>npm ci</code> chala raha ho to Project Settings →
           Build and Deployment me Install Command override off/clear karo.
         </p>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-white p-6 sm:p-8">
+        <h2 className="heading text-2xl">Missing fonts, images ya old analytics errors?</h2>
+        <p className="mt-2 max-w-[52rem] text-muted">
+          Latest source me fonts npm se install hote hain aur example images source-text bundle se aati hain.
+          <code> src/app/fonts/ </code> ya <code>public/landing/*.webp</code> manually upload karne ki zaroorat nahi.
+          Pura updated source, <code>package.json</code>, <code>package-lock.json</code> aur <code>scripts/</code> saath push karo.
+          Purani <code>/analytics</code>, <code>/analytics/unlock</code> aur <code>/api/analytics</code> files bhi replace honi chahiyein.
+        </p>
+        <p className="mt-3 text-sm text-muted">Check: <code>node scripts/check-deployment.mjs</code>. Vercel bhi build se pehle yahi check chalata hai.</p>
       </section>
 
       <section className="grid gap-6 lg:grid-cols-2">
