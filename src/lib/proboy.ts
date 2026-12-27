@@ -1,4 +1,5 @@
 import type { PageData, PageImage, PageItem } from "@/lib/page";
+import { MEDIA } from "@/lib/media";
 
 /**
  * PROBOY's own page, built with this tool and served at /proboy. The content
@@ -6,9 +7,7 @@ import type { PageData, PageImage, PageItem } from "@/lib/page";
  * finished page holds before they make one.
  */
 const cover = (name: string): PageImage => ({
-  src: `/proboy/${name}.webp`,
-  width: 1600,
-  height: 1000,
+  ...MEDIA[name as keyof typeof MEDIA],
   id: null,
 });
 
