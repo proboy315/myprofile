@@ -20,7 +20,8 @@
   --color-danger: #b3261e;
   --color-good: #0d7a47;
   --font-sans:
-    var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+    var(--font-mona-viet), var(--font-mona-ext), var(--font-mona),
+    ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -35,7 +36,8 @@
     --on-accent: #ffffff;
     --gutter: 1.25rem;
     --display:
-      var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+      var(--font-mona-viet), var(--font-mona-ext), var(--font-mona),
+      ui-sans-serif, system-ui, sans-serif;
     --display-weight: 800;
     --display-tracking: -0.035em;
     --display-stretch: 106%;
