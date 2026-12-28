@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { LandingHero } from "@/components/landing/hero";
 import { LookScope } from "@/components/landing/look-scope";
+import { Picture } from "@/components/page/picture";
 import { Strip } from "@/components/page/strip";
 import { Wordmark } from "@/components/wordmark";
 import { BRAND, SOCIALS } from "@/lib/brand";
 import { getAccount } from "@/lib/queries";
 import { siteBase } from "@/lib/request";
-import { MEDIA } from "@/lib/media";
+// String paths on purpose: a missing screenshot must never break the build.
+const editor = "/landing/editor.webp";
+const deployShot = "/landing/deploying.webp";
+const samplePhone = "/landing/sample-phone.webp";
+const sampleWide = "/landing/sample-wide.webp";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { metadataBase: siteBase() };
@@ -105,17 +109,19 @@ export default async function HomePage() {
               </Link>
             </div>
             <div className="relative mt-12 pb-10 lg:mt-16 lg:pb-16">
-              <Image
-                {...MEDIA["landing-wide"]} unoptimized
+              <Picture
+                src={sampleWide}
+                width={2200}
+                height={1421}
                 alt="Hania Yousaf's example portfolio, with a large portrait, selected work and a contact form"
-                sizes="(min-width: 80rem) 76rem, 95vw"
-                className="w-[94%] rounded-2xl border border-[#e4e2da]"
+                className="h-auto w-[94%] rounded-2xl border border-[#e4e2da]"
               />
-              <Image
-                {...MEDIA["landing-phone"]} unoptimized
+              <Picture
+                src={samplePhone}
+                width={780}
+                height={1688}
                 alt="The same page on a phone"
-                sizes="(min-width: 80rem) 17rem, 24vw"
-                className="absolute right-0 bottom-0 w-[23%] rounded-[clamp(0.75rem,2vw,1.75rem)] border-[clamp(3px,0.6vw,8px)] border-[#17140a]"
+                className="absolute right-0 bottom-0 h-auto w-[23%] rounded-[clamp(0.75rem,2vw,1.75rem)] border-[clamp(3px,0.6vw,8px)] border-[#17140a]"
               />
             </div>
           </section>
@@ -131,11 +137,12 @@ export default async function HomePage() {
                 a while, or delete it for good.
               </p>
             </div>
-            <Image
-              {...MEDIA["landing-editor"]} unoptimized
+            <Picture
+              src={editor}
+              width={1640}
+              height={1247}
               alt="The form for editing a project, with a name, short description and cover picture"
-              sizes="(min-width: 64rem) 44rem, 95vw"
-              className="rounded-2xl border border-[#e4e2da] lg:col-span-7"
+              className="h-auto rounded-2xl border border-[#e4e2da] lg:col-span-7"
             />
           </section>
 
@@ -179,11 +186,12 @@ export default async function HomePage() {
                 anywhere else, and your page here keeps working either way.
               </p>
             </div>
-            <Image
-              {...MEDIA["landing-deploying"]} unoptimized
+            <Picture
+              src={deployShot}
+              width={1500}
+              height={1081}
               alt="The deploying screen, listing reading your page, packing the files, committing to GitHub and going live"
-              sizes="(min-width: 64rem) 44rem, 95vw"
-              className="rounded-2xl border border-[#e4e2da] lg:col-span-7 lg:order-1"
+              className="h-auto rounded-2xl border border-[#e4e2da] lg:col-span-7 lg:order-1"
             />
           </section>
         </div>
