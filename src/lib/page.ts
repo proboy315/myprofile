@@ -27,6 +27,15 @@ export type PageItem = {
 
 /** Everything a public page needs, whether it comes from the database or the sample. */
 export type PageData = {
+  /**
+   * Stable internal id (the portfolio row id, or a fixed label for the
+   * bundled /proboy and /example pages). Used as the Person `identifier`
+   * in schema.org — Google's recommended ProfilePage property.
+   */
+  id?: string;
+  /** ISO timestamps, for ProfilePage dateCreated/dateModified and sitemap. */
+  createdAt?: string;
+  updatedAt?: string;
   /** Where the page lives, e.g. `/hania`. Project pages sit below it. */
   basePath: string;
   name: string;

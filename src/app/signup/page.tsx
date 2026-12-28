@@ -5,7 +5,12 @@ import { SignUp } from "@/components/auth/sign-up";
 import { DEFAULT_LOOK, isLook } from "@/lib/looks";
 import { getAccount } from "@/lib/queries";
 
-export const metadata: Metadata = { title: "Create your page" };
+export const metadata: Metadata = {
+  title: "Create your page",
+  description:
+    "Claim your address (like /your-name), add your projects, services and experience through short forms, and publish a portfolio page that search engines and AI assistants can find.",
+  alternates: { canonical: "/signup" },
+};
 
 export default async function SignUpPage({
   searchParams,

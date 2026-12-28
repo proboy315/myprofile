@@ -128,6 +128,9 @@ function toPageData(portfolio: Portfolio, db: Db): PageData {
   ) as Record<ItemKind, PageItem[]>;
 
   return {
+    id: portfolio.id,
+    createdAt: portfolio.createdAt,
+    updatedAt: portfolio.updatedAt,
     basePath: `/${portfolio.handle}`,
     name: portfolio.name,
     role: portfolio.role,

@@ -13,6 +13,7 @@ const RESERVED = new Set([
   "dashboard",
   "example",
   "examples",
+  "explore",
   "favicon",
   "help",
   "home",

@@ -6,7 +6,12 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { Form, FormMessage, SubmitButton, TextField } from "@/components/form";
 import { getAccount } from "@/lib/queries";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = {
+  title: "Sign in",
+  description: "Sign in to edit your portfolio page, projects and messages.",
+  alternates: { canonical: "/login" },
+  robots: { index: false, follow: true },
+};
 
 export default async function LoginPage() {
   if (await getAccount()) redirect("/dashboard");

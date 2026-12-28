@@ -9,12 +9,19 @@ import { Strip } from "@/components/page/strip";
 import { Wordmark } from "@/components/wordmark";
 import { BRAND, SOCIALS } from "@/lib/brand";
 import { getAccount } from "@/lib/queries";
-import { siteBase } from "@/lib/request";
-// String paths on purpose: a missing screenshot must never break the build.
-const editor = "/landing/editor.webp";
-const deployShot = "/landing/deploying.webp";
-const samplePhone = "/landing/sample-phone.webp";
-const sampleWide = "/landing/sample-wide.webp";
+import { siteBase, siteOrigin } from "@/lib/request";
+import { homeSchema, jsonLd } from "@/lib/schema-org";
+import { publishedPages } from "@/lib/queries";
+// Screenshots come from the bundled-media registry (src/lib/media.ts),
+// served by /api/media. The old "/landing/*.webp" string paths pointed at
+// files that are not in this repo, so every landing screenshot was a 404.
+// A missing screenshot must still never break the build: these are plain
+// strings resolved at request time, with the real dimensions attached.
+import { MEDIA } from "@/lib/media";
+const editor = MEDIA["landing-editor"];
+const deployShot = MEDIA["landing-deploying"];
+const samplePhone = MEDIA["landing-phone"];
+const sampleWide = MEDIA["landing-wide"];
 
 export async function generateMetadata(): Promise<Metadata> {
   return { metadataBase: siteBase() };
@@ -51,20 +58,61 @@ const PARTS = [
   },
 ];
 
+
+/**
+ * Visible FAQ — the same questions feed the FAQPage JSON-LD below, so the
+ * schema always describes text a visitor can actually read (AEO rule:
+ * answer first, in plain words, then explain).
+ */
+const FAQS = [
+  {
+    q: "Is this portfolio builder free?",
+    a: "Yes. Creating a page, adding projects and publishing it here costs nothing. The page you make is stored in a GitHub repository, so there is no database bill either.",
+  },
+  {
+    q: "Do I need a database or hosting account?",
+    a: "No. You sign up, type your name, fill in short forms for your projects, services and experience, and press publish. Everything is stored as files in one GitHub repository.",
+  },
+  {
+    q: "Can I also publish my page on GitHub Pages?",
+    a: "Yes. From your dashboard, one button pushes a plain HTML copy of your page — pictures and fonts included — into your own GitHub repository, ready for GitHub Pages on its own address.",
+  },
+  {
+    q: "Will my page show up on Google?",
+    a: "Published pages are crawlable by Google and by AI assistants: each one gets its own address, a sitemap entry, structured data (ProfilePage + Person), share images and an entry in the public directory at /explore.",
+  },
+  {
+    q: "Can people contact me through my page without seeing my email?",
+    a: "Yes. Turn on the contact form and messages land in your dashboard inbox. Your email address stays private unless you choose to show it.",
+  },
+];
+
 const heading = "display text-[clamp(2.25rem,5.2vw,4.25rem)]";
 const lead = "mt-5 text-lg leading-relaxed text-[#625e53]";
 
 export default async function HomePage() {
-  const [account, list] = await Promise.all([getAccount(), headers()]);
+  const [account, list, origin, published] = await Promise.all([
+    getAccount(),
+    headers(),
+    siteOrigin(),
+    publishedPages(),
+  ]);
   const host = list.get("x-forwarded-host") ?? list.get("host") ?? "";
+  const featured = published.slice(0, 6);
 
   return (
     <LookScope initial="marigold">
+      {homeSchema(origin, FAQS).map((node, i) => (
+        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={jsonLd(node)} />
+      ))}
       <header className="shell flex min-h-20 flex-wrap items-center justify-between gap-4 py-4">
         <Link href="/" aria-label={`${BRAND.product} ${BRAND.productWord}, home page`}>
           <Wordmark sub={BRAND.tagline} />
         </Link>
         <nav aria-label="Main" className="flex items-center gap-2 sm:gap-5">
+          <Link href="/explore" className="link font-medium max-sm:hidden">
+            Explore pages
+          </Link>
           <Link href="/example" className="link font-medium max-sm:hidden">
             See an example
           </Link>
@@ -110,14 +158,14 @@ export default async function HomePage() {
             </div>
             <div className="relative mt-12 pb-10 lg:mt-16 lg:pb-16">
               <Picture
-                src={sampleWide}
+                src={sampleWide.src}
                 width={2200}
                 height={1421}
                 alt="Hania Yousaf's example portfolio, with a large portrait, selected work and a contact form"
                 className="h-auto w-[94%] rounded-2xl border border-[#e4e2da]"
               />
               <Picture
-                src={samplePhone}
+                src={samplePhone.src}
                 width={780}
                 height={1688}
                 alt="The same page on a phone"
@@ -138,7 +186,7 @@ export default async function HomePage() {
               </p>
             </div>
             <Picture
-              src={editor}
+              src={editor.src}
               width={1640}
               height={1247}
               alt="The form for editing a project, with a name, short description and cover picture"
@@ -187,7 +235,7 @@ export default async function HomePage() {
               </p>
             </div>
             <Picture
-              src={deployShot}
+              src={deployShot.src}
               width={1500}
               height={1081}
               alt="The deploying screen, listing reading your page, packing the files, committing to GitHub and going live"
@@ -195,6 +243,36 @@ export default async function HomePage() {
             />
           </section>
         </div>
+
+
+        <section className="shell py-20 lg:py-32">
+          <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-5">
+              <h2 className={heading}>Questions, answered</h2>
+              <p className={`${lead} max-w-[30em]`}>
+                The short version, in the open. Anything else, the{" "}
+                <Link href="/example" className="link text-ink">example page</Link>{" "}
+                shows the result.
+              </p>
+              {featured.length > 0 && (
+                <p className="mt-8">
+                  <Link href="/explore" className="btn btn-line min-h-13 px-6">
+                    Browse {featured.length}+ live {featured.length === 1 ? "page" : "pages"}
+                    <ArrowRight aria-hidden weight="bold" />
+                  </Link>
+                </p>
+              )}
+            </div>
+            <dl className="border-b border-[#d5d2c6] lg:col-span-7">
+              {FAQS.map((faq) => (
+                <div key={faq.q} className="border-t border-[#d5d2c6] py-6">
+                  <dt className="heading text-xl">{faq.q}</dt>
+                  <dd className="mt-2 text-lg leading-relaxed">{faq.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
 
         <section className="shell py-24 lg:py-36">
           <h2 className="display max-w-[12ch] text-[clamp(3rem,9.5vw,8.5rem)]">
@@ -232,6 +310,11 @@ export default async function HomePage() {
           <nav aria-label="Pages" className="lg:col-span-3">
             <h2 className="font-semibold">This app</h2>
             <ul className="mt-3 grid gap-2">
+              <li>
+                <Link href="/explore" className="link">
+                  Explore pages
+                </Link>
+              </li>
               <li>
                 <Link href="/example" className="link">
                   Example page

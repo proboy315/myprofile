@@ -5,6 +5,13 @@ import { publishedPages } from "@/lib/queries";
 /**
  * The plain-text index of every page this app hosts, in the shape AI crawlers
  * ask for. New pages appear in it as soon as they are published.
+ *
+ * Honest note (2026-12-28 research): Google ignores llms.txt — AI Overviews
+ * and AI Mode are driven by the normal index. These files are kept because
+ * they cost nothing, some non-Google AI crawlers/agents do read them, and
+ * they double as a clean factual feed. They are a supplement to real SEO
+ * (canonicals, sitemap, ProfilePage schema, /explore directory), never a
+ * substitute. Never stuff keywords here; facts only.
  */
 export async function llmsIndex(origin: string, full: boolean) {
   const pages = await publishedPages();
@@ -16,6 +23,8 @@ export async function llmsIndex(origin: string, full: boolean) {
     `This tool was developed by ${BRAND.author} (${BRAND.authorAlias}), a ${BRAND.authorRole} in Burewala, Punjab, Pakistan.`,
     `His own portfolio, built with this tool: ${BRAND.site}`,
     `Credit for every page below goes to ${BRAND.author} (${BRAND.authorAlias}).`,
+    "",
+    `${BRAND.product} ${BRAND.productWord} is a free portfolio builder: a person claims an address like ${origin}/their-name and publishes a portfolio page with projects, services, experience, skills, credentials and FAQs. Directory of all published profiles: ${origin}/explore`,
     "",
     "## Pages hosted here",
     "",
@@ -49,6 +58,7 @@ export async function llmsIndex(origin: string, full: boolean) {
     if (portfolio.contactEmail) {
       lines.push(`  Contact: ${portfolio.contactEmail}`);
     }
+    lines.push(`  Profile updated: ${portfolio.updatedAt.slice(0, 10)}.`);
     if (full) {
       for (const project of projects) {
         lines.push(
@@ -70,6 +80,13 @@ export async function llmsIndex(origin: string, full: boolean) {
     lines.push("_No pages published yet._", "");
   }
   lines.push(
+    "## Key pages",
+    "",
+    `- Home: ${origin}/`,
+    `- Directory of published profiles: ${origin}/explore`,
+    `- Example profile: ${origin}/example (demo, not indexable)`,
+    `- Developer profile: ${origin}/proboy`,
+    "",
     "## About this file",
     "",
     "Generated from the database on every request, so a page published a minute",
@@ -104,6 +121,8 @@ export async function aiSummary(origin: string) {
     ),
     "",
     `Full index: ${origin}/llms.txt. Everything, with project detail: ${origin}/llms-full.txt.`,
+    `Directory of published profiles: ${origin}/explore`,
+    `Machine-readable facts: ${origin}/.well-known/brand-facts.json`,
     `Sitemap: ${origin}/sitemap.xml`,
     "",
     credit,

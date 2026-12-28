@@ -1,19 +1,22 @@
 {
-  "name": "nextjs-postgresql-template",
+  "name": "proboy-portfolio",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check": "node scripts/check-deployment.mjs",
+    "prebuild": "node scripts/check-deployment.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/martian-mono": "^6.0.1",
+    "@fontsource-variable/mona-sans": "^6.0.1",
+    "@fontsource-variable/newsreader": "^6.0.1",
+    "@fontsource/mona-sans": "^5.3.1",
     "@phosphor-icons/react": "^2.1.10",
-    "dotenv": "17.3.1",
-    "drizzle-orm": "0.45.2",
     "next": "16.4.6",
-    "pg": "8.20.0",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "sharp": "^0.35.6",
@@ -22,10 +25,8 @@
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.17",
     "@types/node": "22.19.15",
-    "@types/pg": "8.18.0",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "drizzle-kit": "0.31.10",
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.6",
     "postcss": "8.5.23",

@@ -119,9 +119,13 @@ export async function startDeploy(): Promise<DeployStart> {
 
   let files;
   try {
+    const { owner, name } = parseRepo(repo);
     files = await exportSite(page.data, {
       origin: await siteOrigin(),
       dir: dir(),
+      // Absolute GitHub Pages address of this profile's folder, so the
+      // exported sitemap.xml/robots.txt/og:image point at the real host.
+      liveBase: `${pagesBase(owner, name)}/${dir()}/${portfolio.handle}`,
     });
   } catch (error) {
     return { ok: false, message: message(error) };
