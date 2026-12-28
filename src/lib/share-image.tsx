@@ -1,11 +1,13 @@
-import { readFontFile } from "@/lib/font-assets";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 import { isHex, legible } from "@/lib/color";
 import { LOOKS, type LookId } from "@/lib/looks";
 
 export const SHARE_SIZE = { width: 1200, height: 630 };
 
-const font = readFontFile;
+const font = (file: string) =>
+  readFile(path.join(process.cwd(), "src/app/fonts", file)).catch(() => null);
 
 /** The picture chat apps and social sites show next to a link. */
 export async function shareImage({
@@ -24,6 +26,7 @@ export async function shareImage({
     font("mona-sans-800.woff"),
     font("mona-sans-500.woff"),
   ]);
+  const hasFonts = Boolean(heavy && medium);
   const { bg, ink, band, accent: standard } = LOOKS[look];
   const dot = legible(isHex(accent) ? accent : standard, bg, 3);
   const longest = Math.max(...lines.map((line) => line.length), 1);
@@ -38,7 +41,7 @@ export async function shareImage({
         flexDirection: "column",
         background: bg,
         color: ink,
-        fontFamily: "Mona",
+        ...(hasFonts ? { fontFamily: "Mona" } : {}),
       }}
     >
       <div
@@ -56,7 +59,7 @@ export async function shareImage({
             style={{
               display: "flex",
               fontSize: size,
-              fontWeight: 800,
+              fontWeight: hasFonts ? 800 : 700,
               lineHeight: 0.98,
               letterSpacing: "-0.04em",
             }}
@@ -66,7 +69,7 @@ export async function shareImage({
           </div>
         ))}
         {caption && (
-          <div style={{ marginTop: 34, fontSize: 40, fontWeight: 500 }}>
+          <div style={{ marginTop: 34, fontSize: 40, fontWeight: hasFonts ? 500 : 400 }}>
             {caption}
           </div>
         )}
@@ -75,10 +78,14 @@ export async function shareImage({
     </div>,
     {
       ...SHARE_SIZE,
-      fonts: [
-        { name: "Mona", data: heavy, weight: 800 },
-        { name: "Mona", data: medium, weight: 500 },
-      ],
+      ...(heavy && medium
+        ? {
+            fonts: [
+              { name: "Mona", data: heavy, weight: 800 },
+              { name: "Mona", data: medium, weight: 500 },
+            ],
+          }
+        : {}),
     },
   );
 }
