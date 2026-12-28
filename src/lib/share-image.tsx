@@ -1,13 +1,14 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { readFontFile } from "@/lib/font-assets";
 import { ImageResponse } from "next/og";
 import { isHex, legible } from "@/lib/color";
 import { LOOKS, type LookId } from "@/lib/looks";
 
 export const SHARE_SIZE = { width: 1200, height: 630 };
 
-const font = (file: string) =>
-  readFile(path.join(process.cwd(), "src/app/fonts", file)).catch(() => null);
+// Fonts come from the @fontsource packages (font-assets.ts), never from a
+// src/app/fonts/ folder — that folder never existed and silently disabled
+// the branded share images.
+const font = (file: string) => readFontFile(file).catch(() => null);
 
 /** The picture chat apps and social sites show next to a link. */
 export async function shareImage({

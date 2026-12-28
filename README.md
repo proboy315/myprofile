@@ -59,3 +59,77 @@ npm exec eslint -- .
 Health check: `/api/health` reports whether storage is connected.
 
 This tool was developed by Shahan Ali (PROBOY). Every page it makes carries his credit and a link to https://shahan.is-a.dev.
+
+---
+
+## Update — 2026-12-28: Vercel deploy fixes + SEO/AEO/GEO/SXO (read `docs/AI_NOTES.md`)
+
+**AI/developer instruction:** read the whole of `docs/AI_NOTES.md` before
+editing this project, and append your own dated entry there instead of
+rewriting history. The same instruction is embedded as a comment at the top
+of every generated `index.html` (the GitHub Pages export), so it travels
+with published pages too.
+
+### Why deploys were failing (fixed)
+
+1. Leftover Postgres code (`src/db`, `drizzle/`, `@/db` imports in the old
+   llms/view routes) threw `DATABASE_URL is required` on a host that — by
+   design — has no database. All of it is deleted; `pg`/`drizzle-*` are gone
+   from dependencies. If `DATABASE_URL` still exists in your Vercel env, it
+   is unused now: delete it.
+2. `next/font/google` fetched fonts over the network during `next build`,
+   so any build without Google access failed. Fonts are now self-hosted
+   from the `@fontsource/*` npm packages (`next/font/local`); builds need
+   no network. Never switch back.
+3. `package-lock.json` had never been committed, so `npm ci` on Vercel
+   could fail. It is committed now — always ship it with `package.json`.
+4. Landing screenshots, the example portrait and PROBOY's covers pointed at
+   files that never existed (`/landing/*.webp`, `/proboy/*.webp`). They now
+   come from the bundled-media registry (`/api/media/...`).
+5. `vercel.json`/`next.config` sent `X-Robots-Tag: noindex` on
+   `/sitemap.xml` — Google ignores a "do not index" sitemap. Removed;
+   headers live in `next.config.ts` only.
+
+### How a profile gets published (the Gravatar pattern, end to end)
+
+Sign up → claim `/your-name` → fill the short forms → **Publish**. The page
+is stored in the GitHub repo (`data/db.json`), served by this app at
+`/<handle>`, listed automatically in `/sitemap.xml`, `/llms.txt` and the
+public directory `/explore`, and linked from the home page — no manual URL
+submission anywhere. Optionally, dashboard → **Push it to GitHub** commits a
+self-contained static copy (HTML, pictures, fonts, `sitemap.xml`,
+`robots.txt`, `llms.txt`, JSON-LD) into the owner's own repository for
+GitHub Pages, canonicalising back to the profile here.
+
+### SEO / AEO / GEO / SXO playbook (what is automated, what is honest)
+
+Researched against Google's generative-AI guidance and 2026 studies:
+Google AI Overviews/AI Mode run on the normal index — no special schema is
+required and `llms.txt` files neither help nor hurt there. So this app does
+the things that measurably matter, and keeps the AI files as a cheap
+supplement for non-Google crawlers/agents:
+
+- **SEO:** server-rendered pages, self-canonicals, ≤158-char descriptions,
+  OG/Twitter cards + generated share images, real `lastModified` dates in
+  the sitemap, `/robots.txt` that allows search **and** AI crawlers
+  (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended,
+  Applebot-Extended, CCBot) on public pages only.
+- **Entities:** ProfilePage + Person schema with `alternateName`,
+  `identifier`, `dateCreated`/`dateModified`, parsed address and `sameAs`;
+  CreativeWork + BreadcrumbList per project; WebSite + SoftwareApplication
+  + author Person on the home page. Schema only ever states visible facts.
+- **AEO/GEO:** direct-answer intros, visible FAQ Q&A (mirrored in FAQPage
+  JSON-LD), `/llms.txt`, `/llms-full.txt`, `/ai.txt`,
+  `/.well-known/brand-facts.json`, `/humans.txt` — all generated from the
+  same live data, so answers stay factual and fresh.
+- **SXO/discovery:** the `/explore` directory links every published
+  profile; home nav + footer link to it. New profiles are crawlable within
+  minutes of publishing. Keep it linked — it is the internal-link engine.
+- **Optional:** `INDEXNOW_KEY` pings Bing/Yandex on publish (Google ignores
+  IndexNow; submit `sitemap.xml` once in Search Console instead).
+
+Ranking still has to be earned with real profiles: specific name + role +
+place in the title/intro, real project pages, answered FAQs. The machinery
+above makes sure Google and AI assistants can find, parse and quote those
+pages the moment they exist — nothing more is promised, because nothing
+more is true.

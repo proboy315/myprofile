@@ -9,13 +9,14 @@ import { BRAND } from "@/lib/brand";
 import type { PageData } from "@/lib/page";
 import { getPage } from "@/lib/queries";
 import { siteBase, siteOrigin } from "@/lib/request";
+import { cleanKeywords, INDEX_ROBOTS, metaDescription, NOINDEX_ROBOTS, personTitle } from "@/lib/seo";
 import { jsonLd, pageSchema, pageSummary } from "@/lib/schema-org";
 
 type Props = PageProps<"/[handle]">;
 
 /** Keywords that help a name, a role and a place turn up in a search. */
 function keywords(data: PageData) {
-  return [
+  return cleanKeywords([
     data.name,
     `${data.name} portfolio`,
     data.role,
@@ -25,9 +26,7 @@ function keywords(data: PageData) {
     ...data.sections.skill.flatMap((item) => item.tags).slice(0, 20),
     BRAND.product,
     BRAND.author,
-  ]
-    .filter(Boolean)
-    .slice(0, 40);
+  ]);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -35,8 +34,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!page) return { title: "No page here", robots: { index: false } };
   const { data, published } = page;
   const origin = await siteOrigin();
-  const title = data.role ? `${data.name}, ${data.role}` : data.name;
-  const description = data.intro || data.statement || `${data.name}'s portfolio`;
+  const title = personTitle(data.name, data.role);
+  // Direct-answer description: who + what + where, cut to SERP length.
+  const description = metaDescription(
+    data.intro || data.statement || `${data.name}'s portfolio — ${data.role || "portfolio"}${data.location ? ` in ${data.location}` : ""}.`,
+  );
+  const ogImage = data.photo ? data.photo.src : `${data.basePath}/opengraph-image`;
   return {
     metadataBase: siteBase(),
     title: { absolute: title },
@@ -46,29 +49,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     authors: [{ name: data.name, url: origin + data.basePath }],
     creator: data.name,
     publisher: `${BRAND.author} (${BRAND.authorAlias})`,
-    alternates: { canonical: data.basePath },
+    alternates: {
+      canonical: data.basePath,
+      // AI-readable index for this whole site (see src/lib/site-index.ts).
+      types: { "text/plain": [{ url: "/llms.txt", title: `${BRAND.product} ${BRAND.productWord} profiles index` }] },
+    },
     openGraph: {
       type: "profile",
       title,
       description,
       url: data.basePath,
       siteName: `${BRAND.product} ${BRAND.productWord}`,
-      images: data.photo ? [data.photo.src] : undefined,
+      images: [{ url: ogImage, alt: `${data.name} — portfolio` }],
+      locale: "en_US",
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [{ url: ogImage, alt: `${data.name} — portfolio` }],
+    },
+    // Dates for ProfilePage schema are in the JSON-LD (lib/schema-org.ts).
     // Drafts stay out of every index until the owner publishes.
-    robots: published
-      ? {
-          index: true,
-          follow: true,
-          googleBot: {
-            index: true,
-            follow: true,
-            "max-image-preview": "large",
-            "max-snippet": -1,
-          },
-        }
-      : { index: false, follow: false },
+    robots: published ? INDEX_ROBOTS : NOINDEX_ROBOTS,
     other: {
       "profile:first_name": data.name.split(" ")[0] ?? data.name,
       "profile:username": data.basePath.slice(1),
@@ -95,9 +98,10 @@ export default async function PublicPage({ params, searchParams }: Props) {
           {pageSchema(data, origin).map((node, i) => (
             <script key={i} type="application/ld+json" dangerouslySetInnerHTML={jsonLd(node)} />
           ))}
-          {/* The same facts as prose, for crawlers that read text. */}
+          {/* The same facts as prose, for crawlers that read prose.
+              The llms.txt <link rel="alternate"> lives in metadata
+              alternates.types above — a raw <link> in <body> is invalid. */}
           <meta name="summary" content={pageSummary(data)} />
-          <link rel="alternate" type="text/plain" href="/llms.txt" />
         </>
       )}
       <PortfolioPage

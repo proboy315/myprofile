@@ -4,6 +4,8 @@ import { refresh } from "next/cache";
 import { recordEvent } from "@/lib/analytics";
 import { ownsImage, removeImageIfUnused } from "@/lib/images";
 import { requireAccount } from "@/lib/queries";
+import { pingIndexNow } from "@/lib/indexnow";
+import { siteOrigin } from "@/lib/request";
 import { FIXED_HEADINGS, SECTIONS } from "@/lib/sections";
 import type { Headings } from "@/lib/kinds";
 import { mutate, now } from "@/lib/store";
@@ -162,6 +164,15 @@ export async function setPublished(published: boolean) {
   });
   if (published && !portfolio.published) {
     await recordEvent("published", portfolio.id, `/${portfolio.handle}`);
+  }
+  if (published) {
+    // Tell IndexNow member engines (Bing/Yandex/…) right away; no-op
+    // unless INDEXNOW_KEY is configured. Never blocks the save.
+    const origin = await siteOrigin();
+    void pingIndexNow(
+      [origin, `${origin}/explore`, `${origin}/${portfolio.handle}`, `${origin}/sitemap.xml`],
+      origin,
+    );
   }
   refresh();
 }

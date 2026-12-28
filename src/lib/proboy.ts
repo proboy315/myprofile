@@ -5,8 +5,17 @@ import type { PageData, PageImage, PageItem } from "@/lib/page";
  * is his real work, taken from shahan.is-a.dev, so people can see what a
  * finished page holds before they make one.
  */
+// Cover artwork is bundled into the app and served by /api/media
+// (src/lib/media.ts). The old `/proboy/<name>.webp` paths never existed in
+// public/, so every cover on this page was a broken image.
+const COVERS: Record<string, string> = {
+  "proboy-md": "/api/media/proboy-md?v=faeffbbd2a23eace4a3a",
+  "proboy-encrypt": "/api/media/proboy-encrypt?v=251efcf206b9473553a2",
+  "proboy-obfuscator": "/api/media/proboy-obfuscator?v=8f68c7a69fb4978b47c6",
+  "proboy-sim": "/api/media/proboy-sim?v=3e767f86fa335c1610a7",
+};
 const cover = (name: string): PageImage => ({
-  src: `/proboy/${name}.webp`,
+  src: COVERS[name] ?? `/api/media/${name}`,
   width: 1600,
   height: 1000,
   id: null,
