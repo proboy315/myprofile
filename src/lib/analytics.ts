@@ -1,10 +1,69 @@
 import "server-only";
-import { createHmac } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import type { AnalyticsData, AnalyticsKind, AnalyticsPeriod } from "@/lib/analytics-types";
 import { mutate, now, readDb, type Bucket, type PortfolioAnalytics } from "@/lib/store";
 
 export const period = (value: string | null | undefined): AnalyticsPeriod =>
   value === "7" ? 7 : value === "90" ? 90 : 30;
+
+/**
+ * One day of a chart series: the date, then the number for that day. Used by
+ * the small bar chart, and kept exported so older pages that import it still
+ * type-check.
+ */
+export type DayCount = { day: string; value: number };
+
+/**
+ * The summary shape from the first version of the analytics dashboard. Kept
+ * exported so any older page importing it still compiles.
+ */
+export type Analytics = {
+  generatedAt: string;
+  totals: {
+    users: number;
+    pages: number;
+    published: number;
+    drafts: number;
+    items: number;
+    messages: number;
+    unread: number;
+    deploys: number;
+    images: number;
+    views: number;
+    viewsToday: number;
+  };
+  itemsByKind: Record<string, number>;
+  signups: DayCount[];
+  messagesByDay: DayCount[];
+  viewsByDay: DayCount[];
+  topPages: { handle: string; name: string; views: number; published: boolean }[];
+  latestDeploys: {
+    handle: string;
+    repo: string;
+    stage: string;
+    url: string | null;
+    finishedAt: string | null;
+  }[];
+};
+
+/** Sums a list of daily counts. */
+export const totalOf = (rows: DayCount[]) =>
+  rows.reduce((sum, row) => sum + row.value, 0);
+
+/**
+ * Whether the secret-based analytics dashboard is switched on. Kept for older
+ * pages that still import it; the current dashboard lives behind sign-in.
+ */
+export const analyticsEnabled = () => Boolean(process.env.DASHBOARD_SECRET);
+
+/** Timing-safe check of the secret. */
+export function secretMatches(given: string | null | undefined) {
+  const expected = process.env.DASHBOARD_SECRET;
+  if (!expected || !given) return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 const emptyBucket = (): PortfolioAnalytics => ({
   daily: {},
