@@ -4,8 +4,6 @@ import path from "node:path";
 import type { DeployFile } from "@/lib/kinds";
 import { BRAND, credit } from "@/lib/brand";
 import { readImage } from "@/lib/store";
-import { readFontFile } from "@/lib/font-assets";
-import { readBundledImage } from "@/lib/media.server";
 import { fitName, splitName } from "@/lib/fit";
 import {
   LOOKS,
@@ -49,7 +47,7 @@ function href(value: string | null) {
 const attr = (name: string, value: string | null | undefined) =>
   value ? ` ${name}="${value}"` : "";
 
-/** Reads uploads from the store and bundled artwork from source, without HTTP. */
+/** Reads the pictures a page uses: uploads from the database, others from disk. */
 async function collectImages(data: PageData) {
   const used = [
     data.photo,
@@ -71,13 +69,8 @@ async function collectImages(data: PageData) {
         content: row.data,
         binary: true,
       });
-    } else if (image.src.startsWith("/api/media/")) {
-      const media = readBundledImage(image.src);
-      if (!media) continue;
-      paths.set(image.src, `img/${media.name}`);
-      files.push({ path: `img/${media.name}`, content: media.base64, binary: true });
     } else if (image.src.startsWith("/")) {
-      // A text asset shipped with the app, such as an SVG project cover.
+      // A file shipped with the app, such as a project cover.
       const buffer = await readFile(
         path.join(process.cwd(), "public", image.src),
       ).catch(() => null);
@@ -93,7 +86,9 @@ async function collectImages(data: PageData) {
 async function fontFiles(typeface: TypefaceId) {
   const files: DeployFile[] = [];
   for (const name of FONT_FILES[typeface]) {
-    const content = await readFontFile(name);
+    const content = await readFile(
+      path.join(process.cwd(), "src/app/fonts", name),
+    ).catch(() => null);
     if (content) {
       files.push({
         path: `fonts/${name}`,
