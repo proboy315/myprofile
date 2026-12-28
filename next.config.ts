@@ -3,15 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["pg", "sharp"],
-  // Runtime exports and OG images read their installed font files.
+  // The server applies these SQL files when it starts (see src/db/migrate.ts).
   outputFileTracingIncludes: {
-    "/**": [
-      "./public/**/*.svg",
-      "./node_modules/@fontsource-variable/mona-sans/files/*normal.woff2",
-      "./node_modules/@fontsource-variable/newsreader/files/*normal.woff2",
-      "./node_modules/@fontsource-variable/martian-mono/files/*normal.woff2",
-      "./node_modules/@fontsource/mona-sans/files/mona-sans-latin-*-normal.woff",
-    ],
+    "/**": ["./src/app/fonts/**/*", "./public/**/*"],
   },
   async headers() {
     return [
