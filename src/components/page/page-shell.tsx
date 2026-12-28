@@ -42,6 +42,7 @@ export function PageShell({
       {bar}
       <div
         data-page
+        data-look={data.look}
         data-type={data.typeface}
         style={{ ...lookVars(data.look, data.accent), ...typeVars(data.typeface) }}
         className="min-h-svh bg-bg text-ink"

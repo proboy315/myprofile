@@ -60,7 +60,7 @@ export default async function ExplorePage() {
   };
 
   return (
-    <LookScope initial="marigold">
+    <LookScope initial="aura">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(directorySchema)} />
       <header className="shell flex min-h-20 flex-wrap items-center justify-between gap-4 py-4">
         <Link href="/" aria-label={`${BRAND.product} ${BRAND.productWord}, home page`}>
@@ -80,7 +80,7 @@ export default async function ExplorePage() {
         <h1 className="display max-w-[16ch] text-[clamp(2.5rem,6vw,5rem)]">
           People on {BRAND.product}.
         </h1>
-        <p className="mt-5 max-w-[38em] text-lg leading-relaxed text-[#625e53]">
+        <p className="mt-5 max-w-[38em] text-lg leading-relaxed text-muted">
           Every published portfolio page on this site, in one place.{" "}
           {people.length
             ? `${people.length} ${people.length === 1 ? "page is" : "pages are"} live right now — open one to see their work, services and how to hire them.`
@@ -95,28 +95,28 @@ export default async function ExplorePage() {
                 <li key={portfolio.id}>
                   <Link
                     href={`/${portfolio.handle}`}
-                    className="group flex h-full flex-col rounded-2xl border border-[#e4e2da] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#17140a] hover:shadow-[0_16px_40px_rgba(23,20,10,0.10)]"
+                    className="glass group flex h-full flex-col rounded-3xl p-6 transition hover:-translate-y-1"
                   >
                     <span className="display text-2xl leading-tight">
                       {portfolio.name}
                       <span className="accent">.</span>
                     </span>
                     {portfolio.role && (
-                      <span className="mt-1 font-medium text-[#625e53]">{portfolio.role}</span>
+                      <span className="mt-1 font-medium text-muted">{portfolio.role}</span>
                     )}
                     {portfolio.intro && (
-                      <span className="mt-3 line-clamp-3 leading-relaxed text-[#44402f]">
+                      <span className="mt-3 line-clamp-3 leading-relaxed">
                         {portfolio.intro}
                       </span>
                     )}
-                    <span className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-5 text-sm text-[#625e53]">
+                    <span className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-5 text-sm text-muted">
                       {portfolio.location && <span>{portfolio.location}</span>}
                       {projects > 0 && (
                         <span>
                           {projects} {projects === 1 ? "project" : "projects"}
                         </span>
                       )}
-                      <span className="ml-auto inline-flex items-center gap-1 font-semibold text-[#17140a]">
+                      <span className="ml-auto inline-flex items-center gap-1 font-semibold">
                         View page
                         <ArrowUpRight aria-hidden className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </span>

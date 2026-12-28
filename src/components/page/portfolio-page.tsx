@@ -42,7 +42,7 @@ function Contact({ data, send }: { data: PageData; send?: SendAction }) {
           )}
         </div>
         {data.contactForm && (
-          <div className="base rounded-2xl p-6 sm:p-9 lg:col-span-6">
+          <div className="glass base rounded-2xl p-6 sm:p-9 lg:col-span-6">
             <ContactForm
               action={send}
               ownerName={firstName(data.name)}

@@ -20,7 +20,7 @@ I'm happiest with two-way interfaces in Urdu and English, awkward data, and peop
   links: [{ label: "Behance", url: "https://www.behance.net/" }, { label: "LinkedIn", url: "https://www.linkedin.com/" }, { label: "Instagram", url: "https://www.instagram.com/" }],
   stats: [{ value: "7", label: "years designing" }, { value: "19", label: "tools shipped" }, { value: "2", label: "languages in every interface" }],
   headings: { about: "Behind the screens", project: "Selected work", service: "What I can do for you", experience: "Where I've been", skill: "Toolkit", credential: "Credentials", faq: "Before you write", contact: "Tell me about the problem" },
-  look: "studio", accent: null, typeface: "grotesk",
+  look: "aura", accent: null, typeface: "grotesk",
   sections: {
     project: [
       item({ slug: "roti-route", title: "Roti Route", subtitle: "Web app for a bakery", period: "2026", summary: "Plans the 5 am bread run for three riders, so every shop gets its order before it opens.", body: `The bakery was planning its delivery round on the back of a flour sack. Three riders, forty-one shops, and one person who knew the order by heart. When he was ill, the bread was late.

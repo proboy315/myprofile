@@ -275,3 +275,45 @@ profile-link presets. Live curl smoke on home/signup/public pages.
   "More options". New features must earn their place below the fold.
 - Backend deploy/export code may stay, but unreachable from user screens.
 - Append your dated entry below; do not rewrite history.
+
+---
+
+## 2026-12-28 (3) — "Aura" neon-purple glass redesign (owner reference images)
+
+**Owner instruction:** redesign in the style of his two reference images
+(neon-purple glassmorphism developer portfolio + AuraTool profile dashboard).
+
+### What changed
+
+- **New look `aura`** in `src/lib/looks.ts` (deep purple-black `#0b0614`,
+  violet accent `#a855f7`) and it is now **DEFAULT_LOOK**; signup schema
+  fallback updated to match. Existing users keep their chosen look.
+- **`globals.css` Aura block** (scoped to `[data-look="aura"]`, set by
+  PageShell): fixed radial violet halos over the page, frosted sticky
+  header (blur + translucent bg), glowing name text-shadow, neon button
+  shadows, luminous photo/cover rims, dark glass form fields, hover lift
+  + violet border on cards. A shared `.glass` / `.glass-pill` class gives
+  every look coherent cards (light looks: field bg + line border; Aura:
+  white/violet gradient glass + blur + inner highlight).
+- **Public page sections restyled as glass cards**: projects (featured +
+  grid), services, experience, credentials, FAQs, About stats panel,
+  Contact form box; toolkit skill tags and hero social links are now
+  glass pills; hero portrait gets the glowing rim. Markup changes are
+  class-only — content, semantics and section order untouched.
+- **Bundled pages + landing wear Aura**: `/proboy` and `/example` data
+  look → `aura`; home and `/explore` open in Aura; explore profile cards
+  use `.glass`.
+- **Dashboard sidebar darkened** to match the AuraTool reference (deep
+  purple `#0d0719`, violet active pill, light wordmark via CSS var
+  overrides in `nav.tsx`); mobile header/drawer too. Dashboard body stays
+  light for form readability — the PageCard preview shows the user's look.
+- **Static export parity**: exported HTML carries `data-look` and the
+  Aura CSS rules (halo background, card borders, name/button glow) so
+  exported pages match the app. Keep export CSS in sync with globals.css.
+
+### Instructions to the next AI (from this entry)
+
+- New page sections must use `.glass` cards; new look-specific effects go
+  in scoped `[data-look="..."]` blocks, never global element styles.
+- Do not change DEFAULT_LOOK away from aura without the owner's say-so.
+- Append your dated entry below; do not rewrite history.

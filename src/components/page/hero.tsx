@@ -75,14 +75,14 @@ function Actions({ data }: { data: PageData }) {
 function Links({ data }: { data: PageData }) {
   if (!data.links.length) return null;
   return (
-    <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-2">
+    <ul className="mt-9 flex flex-wrap gap-2.5">
       {data.links.map((link) => (
         <li key={link.url}>
           <a
             href={link.url}
             target="_blank"
             rel="me noopener noreferrer"
-            className="link inline-flex items-center gap-1 font-medium"
+            className="glass-pill link inline-flex items-center gap-1 font-medium"
           >
             {link.label}
             <ArrowUpRight aria-hidden className="text-muted" />
@@ -154,7 +154,7 @@ export function Hero({ data }: { data: PageData }) {
           alt={`Portrait of ${data.name}`}
           loading="eager"
           fetchPriority="high"
-          className="absolute inset-0 size-full object-cover object-[50%_20%]"
+          className="aura-photo absolute inset-0 size-full object-cover object-[50%_20%]"
         />
       </div>
     </section>

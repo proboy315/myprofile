@@ -30,7 +30,7 @@ export function Cover({
 }) {
   if (item.image) {
     return (
-      <div className={cx("overflow-hidden rounded-xl bg-line", className)}>
+      <div className={cx("cover-wrap overflow-hidden rounded-xl bg-line", className)}>
         <Picture
           image={item.image}
           alt=""
@@ -44,7 +44,7 @@ export function Cover({
       aria-hidden
       className={cx(
         FALLBACKS[index % FALLBACKS.length],
-        "[container-type:inline-size] flex items-end overflow-hidden rounded-xl p-[6%]",
+        "cover-wrap [container-type:inline-size] flex items-end overflow-hidden rounded-xl p-[6%]",
         className,
       )}
     >

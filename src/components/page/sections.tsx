@@ -63,7 +63,7 @@ export function About({ data }: Props) {
           )}
         </div>
         {(data.stats.length > 0 || data.location) && (
-          <dl className="self-end border-b border-line lg:col-span-4 lg:col-start-9">
+          <dl className="glass self-end border-b border-line p-6 lg:col-span-4 lg:col-start-9">
             {data.stats.map((stat) => (
               <div
                 key={stat.label}
@@ -114,7 +114,7 @@ function FeaturedProject({
   index,
 }: Props & { project: PageItem; index: number }) {
   return (
-    <article className="group relative">
+    <article className="glass group relative p-5 sm:p-7">
       <Cover
         item={project}
         index={index}
@@ -149,7 +149,7 @@ function ProjectCard({
   return (
     <article
       className={cx(
-        "group relative",
+        "glass group relative p-5 sm:p-6",
         wide && "md:col-span-2 md:grid md:grid-cols-12 md:items-center md:gap-12",
       )}
     >
@@ -210,11 +210,11 @@ export function Services({ data }: Props) {
     <section id="services" className="band section">
       <div className="shell">
         <h2 className={h2}>{data.headings.service}</h2>
-        <div className="mt-10 border-b border-line lg:mt-14">
+        <div className="mt-10 grid gap-5 lg:mt-14">
           {services.map((service) => (
             <article
               key={service.id}
-              className="grid gap-x-12 gap-y-5 border-t border-line py-9 lg:grid-cols-12 lg:py-12"
+              className="glass grid gap-x-12 gap-y-5 p-6 sm:p-8 lg:grid-cols-12"
             >
               <div className="lg:col-span-5">
                 <h3
@@ -267,11 +267,11 @@ export function Experience({ data }: Props) {
     <section id="experience" className="section">
       <div className="shell">
         <h2 className={h2}>{data.headings.experience}</h2>
-        <ol className="mt-10 border-b border-line lg:mt-14">
+        <ol className="mt-10 grid gap-5 lg:mt-14">
           {roles.map((role) => (
             <li
               key={role.id}
-              className="grid gap-x-12 gap-y-2 border-t border-line py-7 lg:grid-cols-12"
+              className="glass grid gap-x-12 gap-y-2 p-6 sm:p-7 lg:grid-cols-12"
             >
               <p className="text-muted lg:col-span-2">{role.period}</p>
               <div className="lg:col-span-4">
@@ -318,13 +318,16 @@ export function Toolkit({ data }: Props) {
         <h2 className={h2}>{data.headings.skill}</h2>
         <div className="mt-10 grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-x-12 gap-y-12 lg:mt-14">
           {groups.map((group) => (
-            <div key={group.id}>
+            <div key={group.id} className="glass p-6">
               <h3 className="heading text-2xl" dir="auto">
                 {group.title}
               </h3>
-              <ul className="mt-4 border-b border-line">
+              <ul className="mt-4 flex flex-wrap gap-2">
                 {group.tags.map((skill) => (
-                  <li key={skill} className="border-t border-line py-2.5 text-lg">
+                  <li
+                    key={skill}
+                    className="glass-pill px-4 py-2 text-[0.9375rem] font-medium"
+                  >
                     {skill}
                   </li>
                 ))}
@@ -348,7 +351,7 @@ export function Credentials({ data }: Props) {
         <h2 className={h2}>{data.headings.credential}</h2>
         <div className="mt-10 grid gap-x-12 gap-y-12 md:grid-cols-2 lg:mt-14">
           {credentials.map((credential) => (
-            <article key={credential.id} className="border-t-2 border-ink pt-6">
+            <article key={credential.id} className="glass p-6 sm:p-7">
               {credential.image && (
                 <div className="mb-6 overflow-hidden rounded-xl border border-line bg-field">
                   <Picture
@@ -395,9 +398,9 @@ export function Questions({ data }: Props) {
     <section id="questions" className="tint section">
       <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-12">
         <h2 className={cx(h2, "lg:col-span-5")}>{data.headings.faq}</h2>
-        <div className="border-b border-line lg:col-span-7">
+        <div className="grid gap-5 lg:col-span-7">
           {questions.map((question) => (
-            <article key={question.id} className="border-t border-line py-7">
+            <article key={question.id} className="glass p-6 sm:p-7">
               <h3 className="heading text-xl lg:text-[1.375rem]" dir="auto">
                 {question.title}
               </h3>
