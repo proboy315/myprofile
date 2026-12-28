@@ -5,16 +5,21 @@ import { useState } from "react";
 import { signUp } from "@/actions/auth";
 import { AddressField, useHost } from "@/components/address";
 import { AuthShell } from "@/components/auth/auth-shell";
-import { Checkbox, Form, FormMessage, SubmitButton, TextField } from "@/components/form";
-import { SectionPicker } from "@/components/dashboard/section-picker";
-import { LookField, TypefaceField } from "@/components/look-fields";
+import { Form, FormMessage, SubmitButton, TextField } from "@/components/form";
 import { slugify } from "@/lib/handles";
-import { DEFAULT_LOOK, type LookId, type TypefaceId } from "@/lib/looks";
+import type { LookId, TypefaceId } from "@/lib/looks";
 import { KINDS } from "@/lib/validation";
 
-const ALL_KINDS = [...KINDS];
-
-/** Everything someone can choose while creating a page, on one screen. */
+/**
+ * Signup is only five fields. Everything else — the look, the sections,
+ * availability, the contact form — starts from sensible defaults and can
+ * be changed any time in the dashboard. The pattern is Linktree's:
+ * name → your address → you're in, then a short checklist on the
+ * dashboard walks you through finishing the page.
+ *
+ * AI-NOTE: do not put setup choices back on this screen. Defaults are sent
+ * as hidden fields below; the look/typeface pickers live in Appearance.
+ */
 export function SignUp({
   host: serverHost,
   initialName,
@@ -26,8 +31,6 @@ export function SignUp({
 }) {
   const host = useHost(serverHost);
   const [name, setName] = useState(initialName);
-  const [look, setLook] = useState<LookId>(initialLook);
-  const [typeface, setTypeface] = useState<TypefaceId>("grotesk");
   // The address follows the name until it's edited by hand.
   const [ownHandle, setOwnHandle] = useState<string | null>(null);
   const handle = ownHandle ?? slugify(name);
@@ -44,11 +47,21 @@ export function SignUp({
         </>
       }
       name={name}
-      look={look}
-      typeface={typeface}
+      look={initialLook}
+      typeface={"grotesk" satisfies TypefaceId}
       caption={`${host}/${handle || "your-name"}`}
     >
       <Form action={signUp} className="grid gap-6">
+        {/* Sensible defaults now, changeable later in the dashboard. */}
+        <input type="hidden" name="look" value={initialLook} />
+        <input type="hidden" name="typeface" value="grotesk" />
+        <input type="hidden" name="available" value="on" />
+        <input type="hidden" name="availabilityNote" value="Available for work" />
+        <input type="hidden" name="contactForm" value="on" />
+        {KINDS.map((kind) => (
+          <input key={kind} type="hidden" name="sections" value={kind} />
+        ))}
+
         <TextField
           name="name"
           label="Your name"
@@ -63,6 +76,7 @@ export function SignUp({
           label="What you do"
           optional
           placeholder="Full-stack developer"
+          help="One short line — it sits under your name on the page."
           maxLength={80}
         />
         <TextField
@@ -80,39 +94,9 @@ export function SignUp({
           autoComplete="new-password"
         />
 
-        <LookField value={look} onChange={setLook} />
-        <TypefaceField
-          value={typeface}
-          onChange={setTypeface}
-          preview={name}
-        />
-        <SectionPicker initial={ALL_KINDS} />
-
-        <div className="grid gap-4 border-t border-line pt-5">
-          <Checkbox
-            name="available"
-            label="Say I'm available for work"
-            help="Adds a green dot and a note above your name."
-            defaultChecked
-          />
-          <TextField
-            name="availabilityNote"
-            label="That note"
-            optional
-            defaultValue="Available for work"
-            maxLength={60}
-          />
-          <Checkbox
-            name="contactForm"
-            label="Take messages through a contact form"
-            help="They land in your dashboard, so your email can stay private."
-            defaultChecked
-          />
-        </div>
-
         <p className="text-[0.9375rem] text-muted">
-          Everything here can be changed later, including the address, the
-          pictures and the sections.
+          That&rsquo;s it — after this you&rsquo;ll get a short checklist to
+          finish your page. Everything can be changed later.
         </p>
         <SubmitButton
           pendingLabel="Creating your page"

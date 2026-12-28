@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { headers } from "next/headers";
-import { DeployHost } from "@/components/dashboard/deploy-host";
 import { DashboardNav } from "@/components/dashboard/nav";
 import {
   Briefcase,
@@ -13,6 +12,7 @@ import {
   Medal,
   Palette,
   Question,
+  ShareNetwork,
   SquaresFour,
   Toolbox,
   ListDashes,
@@ -58,7 +58,7 @@ export default async function DashboardLayout({
           [
             {
               href: "/dashboard",
-              label: "Overview",
+              label: "My page",
               icon: <House aria-hidden />,
             },
             {
@@ -97,8 +97,13 @@ export default async function DashboardLayout({
               icon: <Palette aria-hidden />,
             },
             {
+              href: "/dashboard/share",
+              label: "Share",
+              icon: <ShareNetwork aria-hidden />,
+            },
+            {
               href: "/dashboard/guide",
-              label: "Guide",
+              label: "Help",
               icon: <Question aria-hidden />,
             },
             {
@@ -111,7 +116,6 @@ export default async function DashboardLayout({
       />
       <main className="px-5 pt-8 pb-16 lg:px-12 lg:pt-12">{children}</main>
       <Toaster />
-      <DeployHost />
     </div>
   );
 }

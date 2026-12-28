@@ -51,3 +51,5 @@ export { UploadSimple } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 export { UserCircle } from "@phosphor-icons/react/dist/ssr/UserCircle";
 export { Warning } from "@phosphor-icons/react/dist/ssr/Warning";
 export { X } from "@phosphor-icons/react/dist/ssr/X";
+export { ShareNetwork } from "@phosphor-icons/react/dist/ssr/ShareNetwork";
+export { QrCode } from "@phosphor-icons/react/dist/ssr/QrCode";

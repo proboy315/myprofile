@@ -21,5 +21,5 @@ export const eventLabels: Record<AnalyticsKind, string> = {
   published: "Portfolio published",
   project_created: "Project added",
   message_received: "Message received",
-  deploy_succeeded: "Pushed to GitHub",
+  deploy_succeeded: "Page published",
 };

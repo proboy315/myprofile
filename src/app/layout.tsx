@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     "portfolio page",
     "personal portfolio",
     "link in bio portfolio",
-    "GitHub Pages portfolio",
+    "one-link portfolio",
     "PROBOY",
     BRAND.author,
     "shahan.is-a.dev",
@@ -79,7 +79,6 @@ export const metadata: Metadata = {
   other: {
     "contact:email": BRAND.email,
     "author:website": BRAND.site,
-    "author:github": BRAND.github,
     "author:social": SOCIALS.map((social) => social.url).join(" "),
     // Local entity signals for the tool's author (Burewala, Punjab, PK).
     "geo.region": "PK-PB",

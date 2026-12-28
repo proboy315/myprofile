@@ -3,6 +3,7 @@ import { Picture } from "@/components/page/picture";
 import { cx } from "@/lib/cx";
 import { fitName } from "@/lib/fit";
 import { canContact, type PageData } from "@/lib/page";
+import { ShareButton } from "@/components/page/share-button";
 
 function Name({ data, wide }: { data: PageData; wide: boolean }) {
   const { lines, style } = fitName(data.name, data.typeface);
@@ -47,9 +48,8 @@ function Actions({ data }: { data: PageData }) {
     : service.length
       ? { href: "#services", label: "What I offer" }
       : null;
-  if (!main && !canContact(data)) return null;
   return (
-    <div className="mt-8 flex flex-wrap gap-3">
+    <div className="mt-8 flex flex-wrap items-center gap-3">
       {main && (
         <a href={main.href} className="btn btn-accent min-h-13 px-6">
           {main.label}
@@ -67,6 +67,7 @@ function Actions({ data }: { data: PageData }) {
           Get in touch
         </a>
       )}
+      <ShareButton name={data.name} />
     </div>
   );
 }

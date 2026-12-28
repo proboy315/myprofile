@@ -133,3 +133,18 @@ place in the title/intro, real project pages, answered FAQs. The machinery
 above makes sure Google and AI assistants can find, parse and quote those
 pages the moment they exist — nothing more is promised, because nothing
 more is true.
+
+---
+
+## Update — 2026-12-28 (2): simple by default
+
+Users never see anything technical: no GitHub, no deploys, no storage, no
+setup choices. Sign up with five fields (name, username, role, email,
+password), follow the dashboard checklist, press **Publish my page**, and
+the live page opens. Projects need only a title and a line or two — extra
+fields live under "More options". The **Share** page (`/dashboard/share`)
+gives every user a copy-ready link, a QR code and one-tap WhatsApp/X/
+LinkedIn/Facebook/email sharing, Linktree-style. Public pages carry a Share
+button and a "Create your page — free" footer. Assets are edge-cached
+(`next.config.ts` headers) on top of Vercel's CDN. See the second dated
+entry in `docs/AI_NOTES.md`.

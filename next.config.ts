@@ -33,6 +33,20 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=3600, s-maxage=3600" }],
       },
       {
+        // Sample artwork and the app icon: serve from the edge cache for a
+        // day. Pages themselves stay fresh (they are generated per request).
+        source: "/sample/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, s-maxage=86400" },
+        ],
+      },
+      {
+        source: "/icon.svg",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, s-maxage=86400" },
+        ],
+      },
+      {
         source: "/api/media/:asset",
         headers: [
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
