@@ -1,5 +1,4 @@
 import type { PageData, PageItem } from "@/lib/page";
-import { MEDIA } from "@/lib/media";
 
 /** Fictional, deliberately labelled example. Real people never get seeded into accounts. */
 const item = (fields: Partial<PageItem> & { title: string }): PageItem => ({
@@ -17,7 +16,7 @@ Since then I've worked with small teams that need a tool by next month, not a pl
 
 I'm happiest with two-way interfaces in Urdu and English, awkward data, and people who don't have time for a tutorial.`,
   location: "Lahore, Pakistan", availability: "Taking on work from March", contactEmail: "hania@example.com", contactForm: true,
-  photo: MEDIA["sample-portrait"],
+  photo: { src: "/sample/portrait.jpg", width: 1376, height: 1712 },
   links: [{ label: "GitHub", url: "https://github.com/" }, { label: "LinkedIn", url: "https://www.linkedin.com/" }, { label: "Instagram", url: "https://www.instagram.com/" }],
   stats: [{ value: "7", label: "years designing" }, { value: "19", label: "tools shipped" }, { value: "2", label: "languages in every interface" }],
   headings: { about: "Behind the screens", project: "Selected work", service: "What I can do for you", experience: "Where I've been", skill: "Toolkit", credential: "Credentials", faq: "Before you write", contact: "Tell me about the problem" },
