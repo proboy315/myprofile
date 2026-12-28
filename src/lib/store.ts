@@ -188,9 +188,11 @@ function normalize(raw: unknown): Db {
 /* ------------------------------------------------------------------ driver */
 
 /** GitHub's API. Overridable for GitHub Enterprise or a stand-in in testing. */
-const API = process.env.GITHUB_API_URL?.replace(/\/+$/, "") || "https://api.github.com";
-const DATA_DIR = process.env.GITHUB_DATA_DIR?.trim() || "data";
-const LOCAL_DIR = path.join(process.cwd(), ".data");
+const API = () =>
+  process.env.GITHUB_API_URL?.replace(/\/+$/, "") || "https://api.github.com";
+const dataDir = () => process.env.GITHUB_DATA_DIR?.trim() || "data";
+const localDir = () =>
+  process.env.VERCEL ? "/tmp/.proboy-data" : path.join(process.cwd(), ".data");
 const CACHE_MS = 1500;
 
 export const newId = () => crypto.randomUUID();
@@ -219,14 +221,14 @@ const shas = new Map<string, string | null>();
 async function readRaw(file: string): Promise<{ text: string; sha: string | null }> {
   if (storageMode() === "local") {
     try {
-      return { text: await readFile(path.join(LOCAL_DIR, file), "utf8"), sha: null };
+      return { text: await readFile(path.join(localDir(), file), "utf8"), sha: null };
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return { text: "", sha: null };
       throw error;
     }
   }
 
-  const url = `${API}/repos/${repo()}/contents/${DATA_DIR}/${file}?ref=${branch()}`;
+  const url = `${API()}/repos/${repo()}/contents/${dataDir()}/${file}?ref=${branch()}`;
   const response = await fetch(url, {
     headers: {
       Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
@@ -263,12 +265,13 @@ async function readRaw(file: string): Promise<{ text: string; sha: string | null
 
 async function writeRaw(file: string, text: string, sha: string | null) {
   if (storageMode() === "local") {
-    await mkdir(LOCAL_DIR, { recursive: true });
-    await writeFile(path.join(LOCAL_DIR, file), text, "utf8");
+    const target = path.join(localDir(), file);
+    await mkdir(path.dirname(target), { recursive: true });
+    await writeFile(target, text, "utf8");
     return;
   }
 
-  const response = await fetch(`${API}/repos/${repo()}/contents/${DATA_DIR}/${file}`, {
+  const response = await fetch(`${API()}/repos/${repo()}/contents/${dataDir()}/${file}`, {
     method: "PUT",
     headers: {
       Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
@@ -283,7 +286,10 @@ async function writeRaw(file: string, text: string, sha: string | null) {
       ...(sha ? { sha } : {}),
     }),
   });
-  if (response.status === 409) throw new StoreError("conflict");
+  if (response.status === 409) {
+    shas.delete(file);
+    throw new StoreError("conflict");
+  }
   if (!response.ok) {
     const body = (await response.json().catch(() => ({}))) as { message?: string };
     throw new StoreError(
@@ -292,17 +298,22 @@ async function writeRaw(file: string, text: string, sha: string | null) {
         : body.message || `GitHub replied ${response.status} while writing ${file}.`,
     );
   }
+  const saved = (await response.json().catch(() => null)) as {
+    content?: { sha?: string };
+  } | null;
+  if (saved?.content?.sha) shas.set(file, saved.content.sha);
+  else shas.delete(file);
 }
 
 async function removeRaw(file: string) {
   if (storageMode() === "local") {
-    await rm(path.join(LOCAL_DIR, file), { force: true });
+    await rm(path.join(localDir(), file), { force: true });
     shas.delete(file);
     return;
   }
   const sha = shas.get(file) ?? (await readRaw(file)).sha;
   if (!sha) return;
-  await fetch(`${API}/repos/${repo()}/contents/${DATA_DIR}/${file}`, {
+  await fetch(`${API()}/repos/${repo()}/contents/${dataDir()}/${file}`, {
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
@@ -326,7 +337,7 @@ export async function readDb(options: { fresh?: boolean } = {}): Promise<Db> {
     try {
       db = normalize(JSON.parse(text));
     } catch {
-      throw new StoreError(`${DATA_DIR}/db.json isn't valid JSON.`);
+      throw new StoreError(`${dataDir()}/db.json isn't valid JSON.`);
     }
   }
   cache = { db, at: Date.now() };
@@ -366,7 +377,7 @@ export async function readJson<T>(file: string): Promise<T | null> {
   try {
     return JSON.parse(text) as T;
   } catch {
-    throw new StoreError(`${DATA_DIR}/${file} isn't valid JSON.`);
+    throw new StoreError(`${dataDir()}/${file} isn't valid JSON.`);
   }
 }
 
