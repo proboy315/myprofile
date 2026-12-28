@@ -54,6 +54,14 @@ export default async function ProfilePage() {
             defaultId={portfolio.photoId}
             tall
           />
+          <TextField
+            name="location"
+            label="Based in"
+            optional
+            defaultValue={portfolio.location}
+            placeholder="Burewala, Pakistan"
+            maxLength={80}
+          />
           <Checkbox
             name="available"
             label="Show that I’m available"
@@ -68,65 +76,6 @@ export default async function ProfilePage() {
             placeholder="Available for work"
             maxLength={60}
           />
-        </FieldGroup>
-
-        <FieldGroup id="about" title="About you">
-          <TextField
-            name="aboutHeading"
-            label="Heading"
-            optional
-            defaultValue={portfolio.headings.about ?? FIXED_HEADINGS.about}
-            maxLength={60}
-          />
-          <TextField
-            name="statement"
-            label="Opening line"
-            optional
-            help="Set larger than the rest. One sentence you’d stand behind."
-            defaultValue={portfolio.statement}
-            maxLength={200}
-          />
-          <TextArea
-            name="about"
-            label="Your story"
-            optional
-            help="Leave a blank line between paragraphs."
-            defaultValue={portfolio.about}
-            maxLength={5000}
-            rows={8}
-          />
-          <TextField
-            name="location"
-            label="Based in"
-            optional
-            defaultValue={portfolio.location}
-            placeholder="Burewala, Pakistan"
-            maxLength={80}
-          />
-          <div>
-            <h3 className="font-semibold">
-              Numbers{" "}
-              <span className="font-normal text-muted">(optional)</span>
-            </h3>
-            <p className="mt-0.5 mb-4 text-[0.9375rem] text-muted">
-              Up to four, read as a phrase: “12” “apps shipped”.
-            </p>
-            <RowFields
-              group="stats"
-              noun="number"
-              max={MAX_STATS}
-              initial={portfolio.stats}
-              columns={[
-                { name: "value", label: "Number", placeholder: "12", max: 12 },
-                {
-                  name: "label",
-                  label: "What it counts",
-                  placeholder: "apps shipped",
-                  max: 40,
-                },
-              ]}
-            />
-          </div>
         </FieldGroup>
 
         <FieldGroup
@@ -169,6 +118,64 @@ export default async function ProfilePage() {
           />
         </FieldGroup>
 
+        <details className="rounded-2xl border border-line bg-wash p-6">
+          <summary className="cursor-pointer font-semibold marker:text-muted">
+            About you, numbers &amp; contact{" "}
+            <span className="font-normal text-muted">(optional — most people fill this in later)</span>
+          </summary>
+          <div className="mt-8 grid gap-12">
+        <FieldGroup id="about" title="About you">
+          <TextField
+            name="aboutHeading"
+            label="Heading"
+            optional
+            defaultValue={portfolio.headings.about ?? FIXED_HEADINGS.about}
+            maxLength={60}
+          />
+          <TextField
+            name="statement"
+            label="Opening line"
+            optional
+            help="Set larger than the rest. One sentence you’d stand behind."
+            defaultValue={portfolio.statement}
+            maxLength={200}
+          />
+          <TextArea
+            name="about"
+            label="Your story"
+            optional
+            help="Leave a blank line between paragraphs."
+            defaultValue={portfolio.about}
+            maxLength={5000}
+            rows={8}
+          />
+          <div>
+            <h3 className="font-semibold">
+              Numbers{" "}
+              <span className="font-normal text-muted">(optional)</span>
+            </h3>
+            <p className="mt-0.5 mb-4 text-[0.9375rem] text-muted">
+              Up to four, read as a phrase: “12” “apps shipped”.
+            </p>
+            <RowFields
+              group="stats"
+              noun="number"
+              max={MAX_STATS}
+              initial={portfolio.stats}
+              columns={[
+                { name: "value", label: "Number", placeholder: "12", max: 12 },
+                {
+                  name: "label",
+                  label: "What it counts",
+                  placeholder: "apps shipped",
+                  max: 40,
+                },
+              ]}
+            />
+          </div>
+        </FieldGroup>
+
+
         <FieldGroup title="Contact">
           <TextField
             name="contactHeading"
@@ -194,6 +201,8 @@ export default async function ProfilePage() {
             maxLength={254}
           />
         </FieldGroup>
+          </div>
+        </details>
 
         <SaveBar label="Save profile" />
       </Form>

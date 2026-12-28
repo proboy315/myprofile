@@ -60,7 +60,12 @@ export function PageShell({
             <p>
               © {new Date().getFullYear()} {data.name}
             </p>
-            <MadeBy />
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <Link href="/signup" className="btn btn-accent min-h-11 px-4 text-[0.9375rem]">
+                Create your page — free
+              </Link>
+              <MadeBy />
+            </div>
           </div>
         </footer>
       </div>

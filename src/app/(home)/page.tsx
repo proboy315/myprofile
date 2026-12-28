@@ -19,7 +19,7 @@ import { publishedPages } from "@/lib/queries";
 // strings resolved at request time, with the real dimensions attached.
 import { MEDIA } from "@/lib/media";
 const editor = MEDIA["landing-editor"];
-const deployShot = MEDIA["landing-deploying"];
+const publishShot = MEDIA["landing-phone"];
 const samplePhone = MEDIA["landing-phone"];
 const sampleWide = MEDIA["landing-wide"];
 
@@ -67,15 +67,15 @@ const PARTS = [
 const FAQS = [
   {
     q: "Is this portfolio builder free?",
-    a: "Yes. Creating a page, adding projects and publishing it here costs nothing. The page you make is stored in a GitHub repository, so there is no database bill either.",
+    a: "Yes. Creating a page, adding projects and publishing it costs nothing — no hosting bill, no setup, nothing to maintain. Just your name and your work.",
   },
   {
-    q: "Do I need a database or hosting account?",
-    a: "No. You sign up, type your name, fill in short forms for your projects, services and experience, and press publish. Everything is stored as files in one GitHub repository.",
+    q: "Do I need any technical setup?",
+    a: "No. You sign up with your name and email, fill in short forms for your projects, services and experience, and press publish. That is the whole setup — everything after that is automatic.",
   },
   {
-    q: "Can I also publish my page on GitHub Pages?",
-    a: "Yes. From your dashboard, one button pushes a plain HTML copy of your page — pictures and fonts included — into your own GitHub repository, ready for GitHub Pages on its own address.",
+    q: "How fast is publishing?",
+    a: "Instant. Press publish and your page is live at your own address a second later, on fast servers around the world. Change anything and it updates right away — there is no waiting and nothing to re-upload.",
   },
   {
     q: "Will my page show up on Google?",
@@ -220,26 +220,27 @@ export default async function HomePage() {
           <section className="shell grid items-center gap-x-16 gap-y-10 py-20 lg:grid-cols-12 lg:py-32">
             <div className="lg:col-span-5 lg:order-2">
               <h2 className="display text-[clamp(2rem,4vw,3.25rem)]">
-                One button to your own repository
+                Publish once. Share everywhere.
               </h2>
               <p className={lead}>
-                Put a GitHub token in the environment variables and the
-                dashboard grows a Deploy button. It sends a plain HTML copy of
-                your page, with its pictures and fonts, into your repository, so
-                GitHub Pages can serve it on its own address.
+                One tap in your dashboard and your page is live at your own
+                address — fast anywhere in the world. Edit anything and the
+                change is there instantly. No uploading, no waiting, nothing
+                technical to think about.
               </p>
               <p className={lead}>
-                While it works you get a screen that says what it&rsquo;s doing:
-                reading, packing, committing, going live. Nothing is uploaded
-                anywhere else, and your page here keeps working either way.
+                Then put that one link everywhere: your Instagram bio, your
+                CV, your WhatsApp status, your email signature. Visitors get
+                your work, your services and a way to contact you — all in
+                one place.
               </p>
             </div>
             <Picture
-              src={deployShot.src}
-              width={1500}
-              height={1081}
-              alt="The deploying screen, listing reading your page, packing the files, committing to GitHub and going live"
-              className="h-auto rounded-2xl border border-[#e4e2da] lg:col-span-7 lg:order-1"
+              src={publishShot.src}
+              width={780}
+              height={1688}
+              alt="A finished portfolio page on a phone, ready to share from a bio or a business card"
+              className="h-auto w-full max-w-[26rem] justify-self-center rounded-2xl border border-[#e4e2da] lg:col-span-7 lg:order-1"
             />
           </section>
         </div>

@@ -197,3 +197,81 @@ for non-Google AI crawlers/agents. Claiming more than that would be lying.
 - Fonts for export/share images come from `src/lib/font-assets.ts` only.
 - Append your entry below this one when you change anything. Do not edit history.
 
+
+---
+
+## 2026-12-28 (2) — Radical simplification: users never see GitHub/deploy/storage
+
+**Owner instruction:** the project/item setup felt complex and unprofessional
+versus Libravatar, about.me, Linktree, Carrd, Bento, Beacons, Gravatar, etc.
+Make it as easy as those sites, professional, and remove **every** user-facing
+mention of GitHub, deploying, commits, repositories or storage. User taps
+Publish → brief loading → live page opens. Fast/CDN by default. SEO/AEO/GEO/
+IAO/SXO patterns from those sites applied.
+
+### What changed (UI/flow only — backend, actions, store, data format untouched)
+
+- **Deleted the whole deploy UI**: `DeployPanel`, `DeployHost`, deploy overlay,
+  export preview, and the `/dashboard/integration` page + component. Nothing a
+  user sees mentions GitHub/deploy/commit/repository/storage anymore (the only
+  remaining "GitHub" strings are a person's own GitHub *profile link* presets
+  and the developer's social link in footers — profile links, not plumbing).
+  `src/actions/deploy.ts`, `src/lib/github.ts`, `src/lib/export.ts` remain in
+  code (owner/internal use) but are reachable from no user screen.
+- **New `PublishButton`** (`src/components/dashboard/publish-button.tsx`):
+  tap → "Publishing…" spinner → live page opens (`router.push`). Used on the
+  dashboard home card; unpublish stays a quiet button.
+- **New `/dashboard/share`** (Linktree pattern): copy-link, server-generated
+  QR code (`qrcode` package), one-tap WhatsApp/X/LinkedIn/Facebook/email
+  share, publish state, and three next-step cards. Nav: Overview→"My page",
+  Guide→"Help", new "Share" entry.
+- **Signup cut to 5 fields** (name, username, role, email, password).
+  Look/typeface/sections/availability/contact-form are hidden defaults
+  (changeable later in Appearance/Sections/Profile). After signup the
+  dashboard checklist + progress bar walks the user to a finished page.
+- **Dashboard home**: deploy panel gone; PageCard has Publish (opens live
+  page), View/Preview, Share; setup checklist gained a progress bar.
+- **Item forms**: essentials only (title, summary/body, image, link);
+  subtitle/period/tags/highlights/source-link/featured collapsed into a
+  "More options" `<details>` (fields remain mounted, values preserved).
+- **Profile form**: Introduction (name, role, intro, photo, location,
+  availability) + Links visible; About/numbers/Contact collapsed below.
+- **Help page + `lib/guide.ts` rewritten in plain words** — no env vars, no
+  setup/deployment sections. `StorageNote` now just says changes save
+  automatically. Analytics labels de-jargoned ("deploys"→publishes).
+- **Home page**: "One button to your own repository" section replaced with
+  "Publish once. Share everywhere."; GitHub FAQ answers rewritten plain;
+  deploying screenshot replaced (it literally showed commit steps).
+- **Public pages**: Share button in the hero actions (native share sheet /
+  copy link) and a "Create your page — free" footer CTA next to the credit
+  (otherwise visitors had no path to claim their own page — every reference
+  site has this). Schema `featureList` reworded to match.
+- **Speed**: edge-cache headers for `/sample/*` and `/icon.svg` in
+  `next.config.ts` (pages/media/fonts were already cached/self-hosted).
+  Vercel serves everything through its CDN by default; this keeps assets
+  there longer. No new client JS except the tiny share/publish buttons.
+
+### Reference-site patterns deliberately adopted
+
+Linktree (name→username claim, 3 steps, QR, share intents, analytics),
+Carrd (start instantly, essentials-first editor), Bento (one link for bio/
+CV/work), Gravatar (email-first identity, profile hub), about.me (photo +
+one-line intro first). IA: flat URLs `/handle`, `/handle/project`,
+`/explore`, `/dashboard/share`.
+
+### Verified
+
+`typecheck`, `lint`, `build` pass (route types regenerated after deleting
+the integration route). Grep of `src/app` + `src/components` for
+GitHub/deploy/commit/repository in rendered UI text: clean except social
+profile-link presets. Live curl smoke on home/signup/public pages.
+
+### Instructions to the next AI (from this entry)
+
+- Never reintroduce deploy/GitHub/storage language, repo pickers, env-var
+  hints or progress screens into any user-facing UI. Publishing = one
+  button → loading → live page.
+- Keep signup at five fields and forms essentials-first with collapsed
+  "More options". New features must earn their place below the fold.
+- Backend deploy/export code may stay, but unreachable from user screens.
+- Append your dated entry below; do not rewrite history.

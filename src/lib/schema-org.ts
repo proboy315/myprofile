@@ -184,7 +184,7 @@ export function homeSchema(origin: string, faqs: { q: string; a: string }[]): No
     alternateName: BRAND.authorAlias,
     jobTitle: BRAND.authorRole,
     url: BRAND.site,
-    sameAs: [BRAND.github, BRAND.instagram, BRAND.site],
+    sameAs: [BRAND.instagram, BRAND.site],
   };
   const app: Node = {
     "@type": "SoftwareApplication",
@@ -199,9 +199,9 @@ export function homeSchema(origin: string, faqs: { q: string; a: string }[]): No
     featureList: [
       "Portfolio page at your own address (/your-name)",
       "Projects, services, experience, skills, credentials and FAQ sections",
-      "One-click static export to your own GitHub repository for GitHub Pages",
+      "One-tap publishing at your own address, live instantly",
       "Contact form messages delivered to your dashboard inbox",
-      "Automatic sitemap, ProfilePage schema and AI-readable llms.txt index",
+      "Automatic sitemap, search-ready structured data and an AI-readable index",
     ],
   };
   const site: Node = {

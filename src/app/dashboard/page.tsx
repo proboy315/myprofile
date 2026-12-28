@@ -3,11 +3,9 @@ import { getAnalytics, period } from "@/lib/analytics";
 import { verifyEmbedToken } from "@/lib/dashboard-token";
 import { AnalyticsDashboard } from "@/components/dashboard/analytics-dashboard";
 import Link from "next/link";
-import { githubConnected } from "@/lib/github";
-import { setPublished } from "@/actions/page";
-import { ActionButton } from "@/components/action-button";
 import { CopyLink } from "@/components/dashboard/copy-link";
-import { DeployPanel, PublishButton } from "@/components/dashboard/deploy";
+import { PublishButton } from "@/components/dashboard/publish-button";
+import { ShareNetwork } from "@/components/icons";
 import { PageTitle } from "@/components/dashboard/parts";
 import { ArrowRight, ChartLine, Check } from "@/components/icons";
 import { LocalTime } from "@/components/local-time";
@@ -25,7 +23,6 @@ import {
 import { firstName } from "@/lib/page";
 import {
   countItems,
-  lastDeploy,
   listMessages,
   requireAccount,
 } from "@/lib/queries";
@@ -34,11 +31,9 @@ import {
 function PageCard({
   portfolio,
   host,
-  connected,
 }: {
   portfolio: Portfolio;
   host: string;
-  connected: boolean;
 }) {
   const { published, handle, name } = portfolio;
   const look = isLook(portfolio.look) ? portfolio.look : DEFAULT_LOOK;
@@ -84,38 +79,27 @@ function PageCard({
         <CopyLink handle={handle} host={host} />
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
-        {!published &&
-          (connected ? (
-            <PublishButton />
-          ) : (
-            <ActionButton
-              action={setPublished.bind(null, true)}
-              pendingLabel="Publishing"
-              className="btn btn-accent min-h-13 px-6"
-            >
-              Publish page
-            </ActionButton>
-          ))}
+        <PublishButton handle={handle} published={published} />
         <Link
           href={`/${handle}`}
-          className={cx(
-            "btn min-h-13 px-6",
-            published ? "btn-accent" : "btn-line",
-          )}
+          className={cx("btn min-h-13 px-6", published ? "btn-accent" : "btn-line")}
         >
           {published ? "View page" : "Preview"}
           <ArrowRight aria-hidden weight="bold" />
         </Link>
         {published && (
-          <ActionButton
-            action={setPublished.bind(null, false)}
-            pendingLabel="Unpublishing"
-            className="btn btn-line min-h-13 px-6"
-          >
-            Unpublish
-          </ActionButton>
+          <Link href="/dashboard/share" className="btn btn-line min-h-13 px-6">
+            <ShareNetwork aria-hidden />
+            Share
+          </Link>
         )}
       </div>
+      {!published && (
+        <p className="mt-4 text-[0.9375rem] text-muted">
+          One tap publishes your page at the address above — and opens it so
+          you can see exactly what visitors see.
+        </p>
+      )}
     </section>
   );
 }
@@ -164,14 +148,12 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
     return <main className="mx-auto max-w-[76rem] px-5 py-8"><AnalyticsDashboard data={data} basePath="/dashboard" token={query.token}/></main>;
   }
   const { portfolio } = await requireAccount();
-  const [totals, inbox, deploy, analytics, list] = await Promise.all([
+  const [totals, inbox, analytics, list] = await Promise.all([
     countItems(portfolio.id),
     listMessages(portfolio.id, 3),
-    lastDeploy(portfolio.id),
     getAnalytics(7, portfolio.id),
     headers(),
   ]);
-  const connected = githubConnected();
   const checklist = steps(portfolio, totals);
   const done = checklist.filter((step) => step.done).length;
 
@@ -181,24 +163,8 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
       <PageCard
         portfolio={portfolio}
         host={list.get("x-forwarded-host") ?? list.get("host") ?? ""}
-        connected={connected}
       />
       <Link href="/dashboard/analytics" className="mt-6 flex items-center gap-4 rounded-2xl border border-line bg-wash p-5 transition-colors hover:border-ink"><span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand"><ChartLine aria-hidden className="size-6"/></span><span className="min-w-0 flex-1"><span className="block font-semibold">Analytics</span><span className="block text-sm text-muted">{analytics.totals.views} views · {analytics.totals.visitors} visitors · last 7 days</span></span><ArrowRight aria-hidden className="shrink-0"/></Link>
-      <DeployPanel
-        connected={connected}
-        envRepo={process.env.GITHUB_REPO?.trim() || null}
-        repo={portfolio.githubRepo}
-        pageUrl={`/${portfolio.handle}`}
-        last={
-          deploy && {
-            url: deploy.url,
-            finishedAt: deploy.finishedAt,
-            behind: deploy.behind,
-            failed: deploy.failed,
-            error: deploy.error,
-          }
-        }
-      />
 
       <div className="mt-14 grid gap-x-14 gap-y-12 md:grid-cols-2">
         <section aria-labelledby="steps-title">
@@ -209,6 +175,18 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
             <p className="text-muted">
               {done} of {checklist.length}
             </p>
+          </div>
+          <div
+            role="progressbar"
+            aria-valuenow={done}
+            aria-valuemax={checklist.length}
+            aria-label="Page setup progress"
+            className="mt-3 h-2 overflow-hidden rounded-full bg-line"
+          >
+            <div
+              className="h-full rounded-full bg-ink transition-all"
+              style={{ width: `${checklist.length ? Math.round((done / checklist.length) * 100) : 0}%` }}
+            />
           </div>
           <ul className="mt-4 border-b border-line">
             {checklist.map((step) => (

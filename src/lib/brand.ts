@@ -8,7 +8,7 @@ export const BRAND = {
   productWord: "Portfolio",
   tagline: "Portfolio pages, the PROBOY way",
   description:
-    "Make a portfolio page with your name on it. Add projects, services and experience through short forms, choose the look and the sections, then publish it to GitHub with one button.",
+    "Make a portfolio page with your name on it. Add projects, services and experience through short forms, choose the look and the sections, then publish it with one tap.",
 
   /** The person behind it. */
   author: "Shahan Ali",
@@ -27,9 +27,12 @@ export const BRAND = {
   platinum: "#f6f6fb",
 } as const;
 
+// NOTE: the developer's GitHub profile is deliberately NOT listed here.
+// Users must never see any mention of where/how pages are stored or
+// published — see the 2026-12-28 (2) entry in docs/AI_NOTES.md. Social
+// links shown to visitors are only ever profile/contact links.
 export const SOCIALS = [
   { label: "shahan.is-a.dev", url: BRAND.site },
-  { label: "GitHub", url: BRAND.github },
   { label: "WhatsApp", url: BRAND.whatsapp },
   { label: "Instagram", url: BRAND.instagram },
   { label: "Email", url: `mailto:${BRAND.email}` },
