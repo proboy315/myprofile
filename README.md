@@ -20,7 +20,7 @@ Without `GITHUB_REPO` and `GITHUB_TOKEN` the app falls back to local files, whic
 
 ## Deploy to Vercel
 
-1. Import the repository into Vercel and choose **Next.js** (`vercel.json` is included). Its install command is `npm install --no-audit --no-fund`, so a missing or not-yet-committed `package-lock.json` will not fail the build with the `npm ci` lockfile error. For reproducible deployments, still run `npm install` locally and commit both `package.json` and `package-lock.json`. If Vercel still runs `npm ci`, open Project Settings → Build and Deployment and clear/disable any Install Command override.
+1. Import the repository into Vercel and choose **Next.js** (`vercel.json` is included).
 2. Add the three variables above in **Settings → Environment Variables**.
 3. Deploy. The server creates `data/db.json` on the first change; nothing else is needed.
 
@@ -31,9 +31,6 @@ Data files live at `data/db.json`, `data/uploads/<id>.json` (pictures) and `data
 Reads are cached for a moment. Writes read the newest copy, apply the change, and put it back with the file's SHA, retrying if GitHub reports a conflict. Writes are also serialised inside a server instance. Pictures are re-encoded to WebP in the browser's request, stripped of metadata such as GPS, and stored as their own files so the main file stays small.
 
 ## Analytics and your main dashboard
-
-**Start in the dashboard:** after signing in, open `/dashboard/integration`. It contains the complete copy-ready guide for the developer or agent who maintains your main website: architecture, environment variables, endpoint contracts, server-side code, iframe embedding, placement in the admin panel, error fixes and acceptance tests.
-
 
 - `/dashboard/analytics` — the owner's own numbers.
 - `GET /api/dashboard/analytics?days=30` — aggregate analytics for your main site. Send `Authorization: Bearer <DASHBOARD_SECRET>` from your server. Add `&handle=someone` for one portfolio. Without the secret it returns 503; wrong credentials return 401. No CORS, so browser scripts can't read it.
@@ -62,20 +59,3 @@ npm exec eslint -- .
 Health check: `/api/health` reports whether storage is connected.
 
 This tool was developed by Shahan Ali (PROBOY). Every page it makes carries his credit and a link to https://shahan.is-a.dev.
-
-
-## Fix for missing fonts/images or old analytics routes on Vercel
-
-These builds used to rely on manually uploaded binary files. They no longer do:
-
-- Fonts are installed by npm (`@fontsource-variable/mona-sans`, `@fontsource-variable/newsreader`, `@fontsource-variable/martian-mono`, and `@fontsource/mona-sans`). `src/app/fonts.ts`, the static exporter, and share images all use those installed files. No Google-font download is needed during build.
-- Public screenshots and portraits are bundled as source text in `src/lib/bundled-media.ts`. `src/lib/media.ts` contains the lightweight image URLs/dimensions; `/api/media/[asset]` serves the bytes. The original `public/landing/*.webp` and `src/app/fonts/` folder are no longer build inputs.
-- `/analytics` redirects to the authenticated dashboard, `/analytics/unlock` is retired, and `/api/analytics` delegates to the same bearer-secret protected API as `/api/dashboard/analytics`. Replace old copies of those three route files; they must not import the removed `analyticsEnabled`, `secretMatches`, or `Analytics` exports.
-
-**Upload the whole updated source, not only `fonts.ts` or `vercel.json`.** In particular commit `package.json`, `package-lock.json`, `scripts/`, `src/lib/media.ts`, `src/lib/bundled-media.ts`, the new media/font helpers and routes, and the three compatibility routes. `npm install` supplies all font files from the dependencies.
-
-Run `node scripts/check-deployment.mjs` after installing. Vercel runs it automatically before `next build`. It reports incomplete source updates early.
-
-After replacing the source, clear any custom Install/Build Command overrides in Vercel so `vercel.json` takes effect, then redeploy the latest commit. Do not commit `.env*` secrets or the local `.data/` development store.
-
-To deliberately replace the bundled example artwork, edit the original public images and run `node scripts/bundle-media.mjs`; commit both generated TypeScript files. This command is **not** needed for normal installation or deployment.
