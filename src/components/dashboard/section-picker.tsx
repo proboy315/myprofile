@@ -56,7 +56,7 @@ export function SectionPicker({ initial }: { initial: ItemKind[] }) {
                   "mt-0.5 grid size-5 shrink-0 place-items-center rounded-[0.3rem] border-2",
                   checked
                     ? "border-ink bg-ink text-white"
-                    : "border-edge bg-white",
+                    : "border-edge bg-[#100c28]",
                 )}
               >
                 {checked && <Check weight="bold" className="size-3" />}

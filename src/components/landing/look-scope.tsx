@@ -23,6 +23,7 @@ export function LookScope({
     <LookContext value={{ look, setLook }}>
       <div
         data-page
+        data-look={look}
         style={lookVars(look)}
         className="bg-bg text-ink [&_*]:transition-[background-color,border-color] [&_*]:duration-300"
       >

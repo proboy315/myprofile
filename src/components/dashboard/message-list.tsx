@@ -49,7 +49,7 @@ export function MessageList({ rows }: { rows: MessageRow[] }) {
               <h2 className="heading text-xl">
                 {message.name}
                 {!message.read && (
-                  <span className="ml-2.5 rounded-md bg-brand px-2 py-0.5 align-middle text-sm font-semibold tracking-normal">
+                  <span className="ml-2.5 rounded-md bg-[#7c3aed] text-white px-2 py-0.5 align-middle text-sm font-semibold tracking-normal">
                     New
                   </span>
                 )}

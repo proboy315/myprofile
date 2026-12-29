@@ -3,7 +3,7 @@
 import Form from "next/form";
 import { useEffect, useState } from "react";
 import { useHandleCheck, useHost } from "@/components/address";
-import { ArrowRight } from "@/components/icons";
+import { ArrowRight, Crown } from "@/components/icons";
 import { LookSwatches, useLook } from "@/components/landing/look-scope";
 import { fitName } from "@/lib/fit";
 import { slugify } from "@/lib/handles";
@@ -60,8 +60,27 @@ export function LandingHero({ host: serverHost }: { host: string }) {
   const shown = name || example;
 
   return (
-    <section className="shell pt-10 pb-12 lg:pt-14 lg:pb-14">
-      <h1 className="heading max-w-[24ch] text-[clamp(1.625rem,3vw,2.5rem)]">
+    <section className="shell relative pt-10 pb-12 lg:pt-14 lg:pb-14">
+      {look === "aura" && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-28 right-[2%] h-80 w-80 rounded-full bg-[radial-gradient(circle_at_38%_32%,#f5ebff_0%,#c084fc_36%,#8b3cf7_64%,#4c1d95_84%,rgba(76,29,149,0)_78%)] opacity-45 blur-[2px]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_60%_80%_at_50%_0%,rgba(124,58,237,0.22),transparent_70%)]"
+          />
+        </>
+      )}
+      {look === "aura" && (
+        <Crown
+          weight="fill"
+          aria-hidden
+          className="relative mb-3 text-[38px] text-[#a855f7] drop-shadow-[0_0_12px_#8b2cf5]"
+        />
+      )}
+      <h1 className="heading relative max-w-[24ch] text-[clamp(1.625rem,3vw,2.5rem)]">
         Make a portfolio page with your name on it.
       </h1>
 

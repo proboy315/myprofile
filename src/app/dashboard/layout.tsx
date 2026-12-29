@@ -50,7 +50,7 @@ export default async function DashboardLayout({
   ]);
 
   return (
-    <div className="min-h-svh lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+    <div className="aura-dash min-h-svh bg-[#07041a] text-[#f4efff] lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
       <DashboardNav
         pageHref={`/${portfolio.handle}`}
         published={portfolio.published}

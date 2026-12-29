@@ -75,7 +75,7 @@ export function DeleteAccount({ handle }: { handle: string }) {
       <dialog
         ref={dialog}
         aria-labelledby="delete-account-title"
-        className="m-auto w-[min(28rem,calc(100%-2.5rem))] rounded-2xl bg-white p-6"
+        className="m-auto w-[min(28rem,calc(100%-2.5rem))] rounded-2xl bg-[#100c28] p-6"
       >
         <h2 id="delete-account-title" className="heading text-xl">
           Delete your account and page?

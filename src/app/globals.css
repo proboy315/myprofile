@@ -15,7 +15,7 @@
   --color-field: var(--field);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
-  --color-wash: #f5f4f0;
+  --color-wash: var(--wash);
   --color-brand: #ffc72c;
   --color-danger: #b3261e;
   --color-good: #0d7a47;
@@ -33,6 +33,7 @@
     --field: #ffffff;
     --accent: #17140a;
     --on-accent: #ffffff;
+    --wash: #f5f4f0;
     --gutter: 1.25rem;
     --display:
       var(--font-mona), ui-sans-serif, system-ui, sans-serif;
@@ -723,4 +724,60 @@ main > .section:not(.band, .tint, .loud)
   .aura-rise {
     animation: none;
   }
+}
+
+/* Dashboard + auth shells wear the Aura dark theme (.aura-dash on their
+   wrapper). Vars flip the shared utilities (bg-wash, text-muted, inputs);
+   the overrides below are unlayered on purpose so they beat the @utility
+   definitions regardless of layer order. */
+.aura-dash {
+  --wash: #0d0a22;
+  --bg: #07041a;
+  --ink: #f4efff;
+  --muted: #b3a8d9;
+  --line: #261d4a;
+  --edge: #3d2a7a;
+  --field: #0a0720;
+  --accent: #a855f7;
+  --on-accent: #ffffff;
+  --dot: #a78bfa;
+  color-scheme: dark;
+}
+
+[data-look="aura"] {
+  --wash: #0d0a22;
+}
+
+.aura-dash .btn-ink,
+.aura-root .btn-ink {
+  background: linear-gradient(90deg, #6d22e8, #9b45fa);
+  color: #fff;
+  box-shadow: 0 0 18px rgb(139 60 247 / 0.45);
+}
+
+.aura-dash .btn-ink:hover,
+.aura-root .btn-ink:hover {
+  background: linear-gradient(90deg, #7d2be8, #ab55fa);
+}
+
+.aura-dash .btn-accent {
+  box-shadow: 0 0 18px rgb(139 60 247 / 0.45);
+}
+
+.aura-dash .bg-ink {
+  background-color: #6d22e8;
+}
+
+.aura-dash .input {
+  border-color: #261d4a;
+}
+
+.aura-dash .input:focus {
+  outline-color: #a855f7;
+  border-color: #8b3cf7;
+}
+
+/* Landing screenshots catch the Aura light only in the Aura look. */
+[data-look="aura"] .shot-glow {
+  box-shadow: 0 24px 60px -24px rgb(124 58 237 / 0.35);
 }

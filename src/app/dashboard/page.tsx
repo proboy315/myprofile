@@ -164,7 +164,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
         portfolio={portfolio}
         host={list.get("x-forwarded-host") ?? list.get("host") ?? ""}
       />
-      <Link href="/dashboard/analytics" className="mt-6 flex items-center gap-4 rounded-2xl border border-line bg-wash p-5 transition-colors hover:border-ink"><span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand"><ChartLine aria-hidden className="size-6"/></span><span className="min-w-0 flex-1"><span className="block font-semibold">Analytics</span><span className="block text-sm text-muted">{analytics.totals.views} views · {analytics.totals.visitors} visitors · last 7 days</span></span><ArrowRight aria-hidden className="shrink-0"/></Link>
+      <Link href="/dashboard/analytics" className="mt-6 flex items-center gap-4 rounded-2xl border border-line bg-wash p-5 transition-colors hover:border-ink"><span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#7c3aed] text-white"><ChartLine aria-hidden className="size-6"/></span><span className="min-w-0 flex-1"><span className="block font-semibold">Analytics</span><span className="block text-sm text-muted">{analytics.totals.views} views · {analytics.totals.visitors} visitors · last 7 days</span></span><ArrowRight aria-hidden className="shrink-0"/></Link>
 
       <div className="mt-14 grid gap-x-14 gap-y-12 md:grid-cols-2">
         <section aria-labelledby="steps-title">
@@ -246,7 +246,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/dashboa
                     <b className={message.readAt ? "font-medium" : "font-bold"}>
                       {message.name}
                       {!message.readAt && (
-                        <span className="ml-2 rounded bg-brand px-1.5 py-0.5 text-sm font-semibold">
+                        <span className="ml-2 rounded bg-[#7c3aed] text-white px-1.5 py-0.5 text-sm font-semibold">
                           New
                         </span>
                       )}
