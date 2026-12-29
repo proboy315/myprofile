@@ -80,7 +80,7 @@ His work covers frontend engineering, REST APIs, database design, technical SEO 
     faq: "Questions, answered",
     contact: "Tell me what you're building",
   },
-  look: "vip",
+  look: "aura",
   accent: null,
   typeface: "grotesk",
   sections: {

@@ -128,7 +128,7 @@ export const signUpSchema = z.object({
   email,
   password,
   role: text(80),
-  look: look.catch("studio"),
+  look: look.catch("aura"),
   typeface: z.custom<TypefaceId>(isTypeface, "Pick one of the typefaces.").catch("grotesk"),
   sections: z.array(z.enum(KINDS)).default(() => [...KINDS]),
   available: checkbox,

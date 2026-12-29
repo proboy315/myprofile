@@ -15,6 +15,26 @@ type Palette = {
 };
 
 export const LOOKS = {
+  /**
+   * Deep purple-black with violet neon — the "Aura" look: glowing accents,
+   * glass cards (see the [data-look="aura"] rules in globals.css) and a
+   * soft radial halo behind the page. The default for new pages.
+   *
+   * Pages with this look render the Aura profile template
+   * (components/page/aura-page.tsx — dark sidebar, banner hero, stat
+   * tiles, tabbed panels, ported from the owner's AuraTool reference)
+   * instead of the classic portfolio sections. The palette here still
+   * drives the html background and any Aura-scoped CSS.
+   */
+  aura: {
+    name: "Aura",
+    bg: "#0b0614",
+    ink: "#f4efff",
+    accent: "#a855f7",
+    band: "#170826",
+    bandInk: "#f4efff",
+    tint: "#1b0f33",
+  },
   /** Near-black maroon, platinum type and gold: the VIP treatment. */
   vip: {
     name: "VIP",
@@ -111,7 +131,7 @@ export const LOOKS = {
 
 export type LookId = keyof typeof LOOKS;
 export const LOOK_IDS = Object.keys(LOOKS) as LookId[];
-export const DEFAULT_LOOK: LookId = "studio";
+export const DEFAULT_LOOK: LookId = "aura";
 
 export const isLook = (value: unknown): value is LookId =>
   typeof value === "string" && Object.hasOwn(LOOKS, value);

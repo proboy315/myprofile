@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ContactForm } from "@/components/page/contact-form";
 import { Hero } from "@/components/page/hero";
+import { AuraPage } from "@/components/page/aura-page";
 import { PageShell } from "@/components/page/page-shell";
 import {
   About,
@@ -42,7 +43,7 @@ function Contact({ data, send }: { data: PageData; send?: SendAction }) {
           )}
         </div>
         {data.contactForm && (
-          <div className="base rounded-2xl p-6 sm:p-9 lg:col-span-6">
+          <div className="glass base rounded-2xl p-6 sm:p-9 lg:col-span-6">
             <ContactForm
               action={send}
               ownerName={firstName(data.name)}
@@ -64,6 +65,11 @@ export function PortfolioPage({
   bar?: ReactNode;
   send?: SendAction;
 }) {
+  // The Aura look is its own profile template (aura-page.tsx), ported
+  // from the owner's AuraTool reference design. Every other look keeps
+  // the classic portfolio sections below.
+  if (data.look === "aura")
+    return <AuraPage data={data} bar={bar} send={send} />;
   return (
     <PageShell data={data} bar={bar}>
       <Hero data={data} />

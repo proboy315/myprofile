@@ -101,7 +101,7 @@ export default async function HomePage() {
   const featured = published.slice(0, 6);
 
   return (
-    <LookScope initial="marigold">
+    <LookScope initial="aura">
       {homeSchema(origin, FAQS).map((node, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={jsonLd(node)} />
       ))}

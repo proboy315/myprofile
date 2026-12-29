@@ -211,6 +211,11 @@ footer a{color:inherit}
   .tools{grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:3rem}
 }
 @media(prefers-reduced-motion:reduce){.strip .track{animation:none}.strip{overflow-x:auto}}
+/* Aura look (keep in sync with src/app/globals.css) */
+[data-look="aura"] body{background-image:radial-gradient(52rem 32rem at 10% -8%,rgba(124,58,237,.30),transparent 65%),radial-gradient(44rem 30rem at 94% 2%,rgba(168,85,247,.22),transparent 65%),radial-gradient(46rem 32rem at 50% 112%,rgba(124,58,237,.18),transparent 65%)}
+[data-look="aura"] .card,[data-look="aura"] .row,[data-look="aura"] .cover,[data-look="aura"] .fallback{border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px -24px rgba(0,0,0,.65)}
+[data-look="aura"] .name{text-shadow:0 0 44px rgba(168,85,247,.5)}
+[data-look="aura"] .btn-accent{box-shadow:0 12px 36px -10px rgba(168,85,247,.75)}
 `;
 
 /**
@@ -366,7 +371,7 @@ export async function exportSite(
   Generator app docs: README.md + docs/AI_NOTES.md (append-only log).
   ============================================================
 -->
-<html lang="en" data-type="${data.typeface}">
+<html lang="en" data-look="${data.look}" data-type="${data.typeface}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

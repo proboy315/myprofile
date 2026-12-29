@@ -53,7 +53,7 @@ function Menu({ groups, pageHref, published }: Props) {
                 <Link
                   href={item.href}
                   aria-current={isCurrent(item.href) ? "page" : undefined}
-                  className="flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium transition-colors hover:bg-ink/6 aria-[current=page]:bg-brand aria-[current=page]:font-bold [&_svg]:size-5 [&_svg]:shrink-0"
+                  className="flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium transition-colors hover:bg-white/10 aria-[current=page]:bg-[#7c3aed] aria-[current=page]:text-white aria-[current=page]:font-bold [&_svg]:size-5 [&_svg]:shrink-0"
                 >
                   {item.icon}
                   {item.label}
@@ -93,7 +93,7 @@ export function DashboardNav(props: Props) {
     <Link
       href="/dashboard"
       aria-label={`${BRAND.product} ${BRAND.productWord}, dashboard`}
-      className="[--dot:#e0a800]"
+      className="[--dot:#a78bfa]"
     >
       <Wordmark />
     </Link>
@@ -101,12 +101,12 @@ export function DashboardNav(props: Props) {
 
   return (
     <>
-      <aside className="sticky top-0 hidden h-svh flex-col gap-8 overflow-y-auto bg-wash px-4 py-7 lg:flex">
+      <aside className="sticky top-0 hidden h-svh flex-col gap-8 overflow-y-auto border-r border-white/10 bg-[#0d0719] px-4 py-7 text-[#f4efff] [--accent:#a78bfa] [--dot:#a78bfa] [--edge:rgb(255_255_255/0.28)] [--ink:#f4efff] [--line:rgb(255_255_255/0.14)] [--muted:#bda9de] lg:flex">
         <div className="px-3">{home}</div>
         <Menu {...props} />
       </aside>
 
-      <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-white px-5 lg:hidden">
+      <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-white/10 bg-[#0d0719] px-5 text-[#f4efff] [--accent:#a78bfa] [--dot:#a78bfa] [--edge:rgb(255_255_255/0.28)] [--ink:#f4efff] [--line:rgb(255_255_255/0.14)] [--muted:#bda9de] lg:hidden">
         {home}
         <button
           type="button"
@@ -121,7 +121,7 @@ export function DashboardNav(props: Props) {
       <dialog
         ref={drawer}
         aria-label="Menu"
-        className="m-0 ml-auto h-dvh max-h-none w-[min(20rem,86vw)] max-w-none bg-white lg:hidden"
+        className="m-0 ml-auto h-dvh max-h-none w-[min(20rem,86vw)] max-w-none bg-[#0d0719] text-[#f4efff] [--accent:#a78bfa] [--dot:#a78bfa] [--edge:rgb(255_255_255/0.28)] [--ink:#f4efff] [--line:rgb(255_255_255/0.14)] [--muted:#bda9de] lg:hidden"
         onClick={(event) => {
           // A press on the backdrop, or on any link, closes the drawer.
           const target = event.target as Element;
