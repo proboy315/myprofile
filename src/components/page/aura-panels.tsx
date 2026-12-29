@@ -380,7 +380,7 @@ export function GalleryPreview({
             type="button"
             onClick={() => onOpen(i)}
             aria-label={`Open ${item.title}`}
-            className="group aspect-[117/98] overflow-hidden rounded-lg border border-[#3a2380] transition hover:scale-[1.03] hover:border-[#9b55f7]"
+            className="group aspect-square overflow-hidden rounded-lg border border-[#3a2380] transition hover:scale-[1.03] hover:border-[#9b55f7]"
           >
             <Cover item={item} index={i} className="h-full" />
           </button>
@@ -543,40 +543,37 @@ export function ActivityPanel({
 }) {
   if (!items.length) return null;
   return (
-    <section className="aura-panel px-3 pt-[9px] pb-1.5">
-      <div className="px-2">
-        <PanelHeader
-          icon={<Lightning weight="fill" aria-hidden className="text-[22px] text-[#9b55f7]" />}
-          title={data.headings.experience || "Experience"}
-          onViewAll={onViewAll}
-        />
-      </div>
-      <ul className="mt-2 divide-y divide-[#1e1742]">
+    <section className="aura-panel px-5 py-4">
+      <PanelHeader
+        icon={<Lightning weight="fill" aria-hidden className="text-[22px] text-[#9b55f7]" />}
+        title={data.headings.experience || "Experience"}
+        onViewAll={onViewAll}
+      />
+      <ul className="mt-1.5">
         {items.map((item) => (
-          <li key={item.id} className="flex min-h-[54px] items-center">
-            <span className="flex w-[64px] shrink-0 justify-center self-stretch border-r border-[#1e1742] sm:w-[94px]">
-              <span className="self-center">
-                <Briefcase aria-hidden className="text-[24px] text-[#a274f7]" />
-              </span>
+          <li
+            key={item.id}
+            className="flex items-center gap-3.5 border-b border-[#262640]/60 py-3 last:border-b-0"
+          >
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-[#262640] bg-[#17172A] text-[#A855F7]">
+              <Briefcase aria-hidden className="text-[18px]" />
             </span>
-            <div className="min-w-0 flex-1 px-4 py-1.5 sm:px-5">
-              <p className="text-[14px] leading-[19px] font-medium" dir="auto">
+            <div className="min-w-0 flex-1">
+              <p className="text-[13.5px] leading-[19px] font-semibold" dir="auto">
                 {item.title}
                 {item.subtitle && (
-                  <span className="font-normal text-[#aaa3c6]">
+                  <span className="font-normal text-[#9A9AB0]">
                     {" "}
                     · {item.subtitle}
                   </span>
                 )}
               </p>
               {item.period && (
-                <p className="text-[11.5px] leading-4 text-[#aaa3c6]">
-                  {item.period}
-                </p>
+                <p className="text-xs text-[#6B6B85]">{item.period}</p>
               )}
             </div>
             {item.tags[0] && (
-              <span className="mr-1 flex h-[26px] shrink-0 items-center gap-1.5 rounded-full border border-[#3f2489] bg-[#170c3d] px-2.5 text-[11.5px] font-bold text-[#d9c2ff]">
+              <span className="shrink-0 rounded-full bg-[rgba(168,85,247,.15)] px-3 py-1 text-[11.5px] font-bold whitespace-nowrap text-[#C084FC]">
                 {item.tags[0]}
               </span>
             )}
@@ -613,7 +610,7 @@ export function FullGallery({
               aria-label={`Open ${item.title}`}
               className="group overflow-hidden rounded-xl border border-[#3a2380] text-left transition hover:border-[#9b55f7]"
             >
-              <span className="block aspect-[4/3] overflow-hidden">
+              <span className="block aspect-square overflow-hidden">
                 <span className="block h-full w-full transition duration-300 group-hover:scale-105">
                   <Cover item={item} index={i} className="h-full" />
                 </span>

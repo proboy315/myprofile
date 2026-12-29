@@ -8,6 +8,7 @@ import {
   Bell,
   CaretLeft,
   CaretRight,
+  Crown,
   Check,
   Diamond,
   EnvelopeSimple,
@@ -20,6 +21,9 @@ import {
   Link as LinkIcon,
   List,
   MagnifyingGlass,
+  SealCheck,
+  ShareNetwork,
+  WhatsappLogo,
   Star,
   Trophy,
   User,
@@ -101,7 +105,7 @@ function Sidebar({
   onGo: GoFn;
 }) {
   const itemClass =
-    "flex h-[42px] w-full items-center gap-[13px] rounded-[11px] px-[13px] text-[13px] font-medium transition";
+    "flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14.5px] font-medium transition";
   const items: {
     id: string;
     label: string;
@@ -158,18 +162,28 @@ function Sidebar({
       )}
       <aside
         className={cx(
-          "fixed inset-y-0 left-0 z-40 w-[170px] shrink-0 overflow-y-auto border-r border-[#1d1640] bg-[#080419] transition-[transform,visibility] lg:invisible lg:visible lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 w-[240px] shrink-0 overflow-y-auto border-r border-[#1d1640] bg-[#080419] transition-[transform,visibility] lg:invisible lg:visible lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
           open ? "visible translate-x-0" : "invisible -translate-x-full",
         )}
       >
-        <div className="relative flex min-h-full flex-col px-[11px] pb-6">
+        <div className="relative flex min-h-full flex-col px-4 pb-6">
           <button
             type="button"
             onClick={() => onGo("about")}
             className="flex w-full flex-col items-center pt-[18px] pr-[12px]"
           >
-            <CrownMark className="h-[48px] w-[66px] text-[#8b32f5] drop-shadow-[0_0_10px_rgba(139,50,245,.7)]" />
-            <span className="mt-[6px] max-w-full text-[20px] leading-6 font-bold break-words">
+            <svg viewBox="0 0 48 36" className="h-[42px] w-[56px] drop-shadow-[0_0_10px_rgba(168,85,247,.8)]" aria-hidden="true">
+              <defs>
+                <linearGradient id="aura-logo-grad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#C084FC" />
+                  <stop offset="1" stopColor="#7C3AED" />
+                </linearGradient>
+              </defs>
+              <path d="M4 30 L2 10 L14 20 L24 4 L34 20 L46 10 L44 30 Z" fill="url(#aura-logo-grad)" />
+              <rect x="4" y="31" width="40" height="4" rx="2" fill="url(#aura-logo-grad)" />
+              <circle cx="24" cy="24" r="3" fill="#FBBF24" />
+            </svg>
+            <span className="mt-[6px] max-w-full text-[22px] leading-7 font-bold tracking-wide break-words">
               {data.name}
             </span>
             <span className="mt-0.5 text-[12.5px] text-[#c9c3e0]">
@@ -177,7 +191,7 @@ function Sidebar({
             </span>
           </button>
 
-          <nav className="mt-[37px] space-y-0.5" aria-label="Profile">
+          <nav className="mt-[26px] space-y-1" aria-label="Profile">
             {items.map((item) => (
               <button
                 key={item.id}
@@ -197,7 +211,8 @@ function Sidebar({
             ))}
           </nav>
 
-          <div className="mt-[30px] flex flex-col items-center rounded-[14px] border border-[#38217a] bg-gradient-to-b from-[#160b38] to-[#0d0724] px-3 pt-[26px] pb-[15px] text-center">
+          <div className="flex-1" />
+          <div className="mt-6 flex flex-col items-center rounded-2xl border border-[#38217a] bg-gradient-to-b from-[#160b38] to-[#0d0724] px-3 pt-[26px] pb-[15px] text-center">
             <Diamond
               weight="fill"
               aria-hidden
@@ -355,6 +370,45 @@ function Topbar({
   );
 }
 
+function ShareIconButton({ name }: { name: string }) {
+  const [copied, setCopied] = useState(false);
+  async function share() {
+    const url = window.location.href.split("#")[0] ?? window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: name, text: name, url });
+        return;
+      } catch {
+        // Cancelled or refused — fall through to copy.
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = url;
+      area.style.cssText = "position:fixed;opacity:0";
+      document.body.append(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  }
+  return (
+    <button
+      type="button"
+      onClick={share}
+      aria-label={copied ? "Link copied" : "Share profile"}
+      title={copied ? "Link copied" : "Share profile"}
+      className="grid h-[42px] w-[42px] place-items-center rounded-[10px] border border-[#7130d8] bg-[#100828]/80 text-[18px] text-[#c4a1ff] transition hover:bg-[#2b1162] hover:text-white"
+    >
+      {copied ? <Check aria-hidden weight="bold" /> : <ShareNetwork aria-hidden />}
+    </button>
+  );
+}
+
 /* ------------------------------------------------------------------ hero */
 
 function Hero({
@@ -379,42 +433,60 @@ function Hero({
     <section className="relative pb-5 lg:min-h-[363px] lg:pb-0">
       {/* Violet-moon banner, drawn in CSS so every page gets it with no
           photo upload: glowing moon, star field, layered hills. */}
-      <div className="absolute inset-x-0 top-0 h-[250px] overflow-hidden rounded-tl-2xl bg-[linear-gradient(180deg,#3b0f7a_0%,#1d0648_55%,#0d0621_100%)] lg:h-[342px] min-[1420px]:rounded-tr-2xl">
-        <div
-          className="absolute inset-0 opacity-70"
-          style={{
-            backgroundImage:
-              "radial-gradient(1.5px 1.5px at 12% 22%, rgba(255,255,255,.75), transparent), radial-gradient(1px 1px at 30% 12%, rgba(255,255,255,.6), transparent), radial-gradient(1.5px 1.5px at 62% 18%, rgba(255,255,255,.5), transparent), radial-gradient(1px 1px at 80% 30%, rgba(255,255,255,.7), transparent), radial-gradient(1px 1px at 45% 32%, rgba(255,255,255,.45), transparent), radial-gradient(1px 1px at 6% 40%, rgba(255,255,255,.5), transparent)",
-          }}
-          aria-hidden="true"
-        />
-        <div
-          className="absolute top-[5%] right-[7%] h-[210px] w-[210px] overflow-hidden rounded-full bg-[radial-gradient(circle_at_38%_32%,#f5ebff_0%,#c084fc_36%,#8b3cf7_64%,#4c1d95_84%,rgba(76,29,149,0)_78%)] opacity-90 shadow-[0_0_110px_35px_rgba(139,60,247,0.45)] lg:h-[290px] lg:w-[290px]"
-          aria-hidden="true"
-        >
-          <span className="absolute top-[18%] left-[22%] h-[16%] w-[16%] rounded-full bg-[#7c3aed]/35 blur-[2px]" />
-          <span className="absolute top-[30%] left-[55%] h-[10%] w-[10%] rounded-full bg-[#581c87]/40 blur-[1px]" />
-          <span className="absolute top-[58%] left-[38%] h-[12%] w-[12%] rounded-full bg-[#7c3aed]/30 blur-[2px]" />
-          <span className="absolute top-[12%] left-[66%] h-[8%] w-[8%] rounded-full bg-[#e9d5ff]/25 blur-[1px]" />
-        </div>
-        <svg
-          viewBox="0 0 1200 220"
-          preserveAspectRatio="none"
-          className="absolute inset-x-0 bottom-0 h-[44%] w-full"
-          aria-hidden="true"
-        >
-          <path
-            d="M0 120 C180 60 320 170 520 120 C720 70 900 150 1200 95 V220 H0Z"
-            fill="#150838"
-            opacity=".85"
-          />
-          <path
-            d="M0 172 C220 122 420 202 650 162 C880 124 1020 182 1200 152 V220 H0Z"
-            fill="#07041a"
-          />
+      <div className="absolute inset-x-0 top-0 h-[250px] overflow-hidden rounded-tl-2xl lg:h-[342px] min-[1420px]:rounded-tr-2xl">
+        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1280 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="aura-sky" cx="50%" cy="20%" r="90%">
+              <stop offset="0%" stopColor="#2A0A4A" />
+              <stop offset="55%" stopColor="#160830" />
+              <stop offset="100%" stopColor="#07070F" />
+            </radialGradient>
+            <radialGradient id="aura-moon-g" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#E9D5FF" />
+              <stop offset="45%" stopColor="#C084FC" />
+              <stop offset="100%" stopColor="#7C3AED" stopOpacity="0" />
+            </radialGradient>
+            <filter id="aura-blur" x="-40%" y="-60%" width="180%" height="220%">
+              <feGaussianBlur stdDeviation="10" />
+            </filter>
+            <filter id="aura-blur2" x="-40%" y="-60%" width="180%" height="220%">
+              <feGaussianBlur stdDeviation="4" />
+            </filter>
+          </defs>
+          <rect width="1280" height="280" fill="url(#aura-sky)" />
+          <circle cx="640" cy="105" r="150" fill="url(#aura-moon-g)" opacity=".9" />
+          <circle cx="640" cy="105" r="86" fill="#B983F5" opacity=".85" />
+          <circle cx="612" cy="82" r="14" fill="#9D5FE8" opacity=".5" />
+          <circle cx="668" cy="118" r="10" fill="#9D5FE8" opacity=".45" />
+          <circle cx="648" cy="140" r="7" fill="#9D5FE8" opacity=".4" />
+          <g fill="#1E0A38" filter="url(#aura-blur)" opacity=".9">
+            <ellipse cx="180" cy="70" rx="220" ry="46" />
+            <ellipse cx="420" cy="40" rx="200" ry="40" />
+            <ellipse cx="900" cy="55" rx="240" ry="48" />
+            <ellipse cx="1140" cy="90" rx="200" ry="44" />
+            <ellipse cx="640" cy="30" rx="260" ry="42" />
+          </g>
+          <g fill="#2A0F4D" filter="url(#aura-blur2)" opacity=".95">
+            <ellipse cx="300" cy="150" rx="200" ry="34" />
+            <ellipse cx="980" cy="160" rx="220" ry="36" />
+            <ellipse cx="640" cy="190" rx="300" ry="40" />
+          </g>
+          <g fill="#05030C">
+            <path d="M640 96 c-14 0 -24 10 -24 24 0 6 2 11 5 15 -8 3 -16 8 -22 15 -10 12 -14 28 -14 46 l-4 84 h118 l-4 -84 c0 -18 -4 -34 -14 -46 -6 -7 -14 -12 -22 -15 3 -4 5 -9 5 -15 0 -14 -10 -24 -24 -24z" />
+            <path d="M640 84 l-6 -22 10 8 4 -20 6 18 12 -12 -2 20 12 -4 -8 16 14 2 -16 8 8 12 -16 -4 2 14 -10 -8 -2 14 -8 -10 -8 10 -2 -14 -10 8 2 -14 -16 4 8 -12 -16 -8 14 2 -8 -16 -12 4 2 -20 6 18 4 -20 10 8z" transform="translate(0,-6) scale(.92) translate(52,0)" />
+            <path d="M585 196 c-30 10 -52 34 -58 84 h256 c-6 -50 -28 -74 -58 -84 z" />
+          </g>
+          <path d="M640 150 l-4 40 h8z" fill="#A855F7" opacity=".8" />
+          <g fill="#C084FC" opacity=".9">
+            <path d="M618 236 l6 -14 6 14 z" />
+            <path d="M650 236 l6 -14 6 14 z" />
+          </g>
+          <g stroke="#A855F7" strokeWidth="1.4" fill="none" opacity=".55">
+            <path d="M120 210 q60 -30 120 0 t120 0" />
+            <path d="M920 220 q60 -30 120 0 t120 0" />
+          </g>
         </svg>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_25%_80%,rgba(9,4,32,.85),transparent_75%)]" />
-        <div className="absolute inset-0 bg-[#4c10b0] opacity-20 mix-blend-color" />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#07041a] via-[#07041a]/60 to-transparent" />
       </div>
 
@@ -446,48 +518,55 @@ function Hero({
 
       <div className="relative flex flex-col items-center px-4 pt-[125px] text-center sm:pt-[120px] lg:flex-row lg:items-start lg:pt-[127px] lg:pr-0 lg:pl-[30px] lg:text-left">
         <div className="relative h-[170px] w-[170px] shrink-0 lg:h-[200px] lg:w-[200px]">
-          <div className="h-full w-full overflow-hidden rounded-full border-[4px] border-[#a979f5] bg-[#0d0a22] shadow-[0_0_28px_rgba(147,51,234,.85),inset_0_0_14px_rgba(147,51,234,.6)]">
-            {data.photo ? (
-              <Picture
-                image={data.photo}
-                alt={`Portrait of ${data.name}`}
-                loading="eager"
-                fetchPriority="high"
-                className="h-full w-full object-cover object-[50%_20%]"
-              />
-            ) : (
-              <span className="grid h-full w-full place-items-center bg-[radial-gradient(circle_at_35%_30%,#7c22e0,#2d0f6b_75%)] text-5xl font-bold">
-                {initialsOf(data.name)}
-              </span>
-            )}
+          <div className="h-full w-full rounded-full bg-[linear-gradient(135deg,#7C3AED,#A855F7_55%,#EC4899)] p-[4px] shadow-[0_0_34px_rgba(168,85,247,.55)]">
+            <div className="h-full w-full overflow-hidden rounded-full bg-[radial-gradient(circle_at_35%_30%,#3B1A63,#12081F_70%)]">
+              {data.photo ? (
+                <Picture
+                  image={data.photo}
+                  alt={`Portrait of ${data.name}`}
+                  loading="eager"
+                  fetchPriority="high"
+                  className="h-full w-full object-cover object-[50%_20%]"
+                />
+              ) : (
+                <span className="grid h-full w-full place-items-center text-5xl font-bold text-[#E9D5FF]">
+                  {initialsOf(data.name)}
+                </span>
+              )}
+            </div>
           </div>
-          <CrownMark
-            strokeWidth={5.5}
-            className="absolute -top-[23px] left-1/2 h-[36px] w-[46px] -translate-x-1/2 text-[#b276ff] drop-shadow-[0_0_8px_#8b2cf5]"
-          />
+          <svg viewBox="0 0 48 36" className="absolute -top-[16px] left-1/2 h-[34px] w-[46px] -translate-x-1/2 drop-shadow-[0_0_8px_rgba(251,191,36,.9)]" aria-hidden="true">
+            <path d="M4 30 L2 10 L14 20 L24 4 L34 20 L46 10 L44 30 Z" fill="#FBBF24" />
+            <rect x="4" y="31" width="40" height="4" rx="2" fill="#FBBF24" />
+          </svg>
           <span
             title={data.availability ?? "Online"}
-            className="absolute right-[17px] bottom-[14px] h-6 w-6 rounded-full border-[3px] border-[#0b0622] bg-[#14d463]"
+            className="absolute right-2 bottom-2 h-[22px] w-[22px] rounded-full border-4 border-[#07070F] bg-[#22C55E] shadow-[0_0_10px_rgba(34,197,94,.8)]"
           />
         </div>
 
         <div className="mt-3 min-w-0 lg:mt-0 lg:ml-6 lg:pt-[56px]">
-          <h1
-            dir="auto"
-            className="text-[32px] leading-[44px] font-bold tracking-[-0.01em] drop-shadow-[0_2px_8px_rgba(0,0,0,.8)] lg:text-[36px]"
-          >
-            {data.name}
-          </h1>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 lg:justify-start">
+            <h1
+              dir="auto"
+              className="text-[32px] leading-[44px] font-bold tracking-[-0.01em] drop-shadow-[0_2px_8px_rgba(0,0,0,.8)] lg:text-[36px]"
+            >
+              {data.name}
+            </h1>
+            <SealCheck
+              weight="fill"
+              aria-hidden
+              className="shrink-0 text-[24px] text-[#A855F7] drop-shadow-[0_0_6px_rgba(168,85,247,.8)]"
+            />
+          </div>
           <div className="mt-0.5 flex min-h-[29px] flex-wrap items-center justify-center gap-3.5 lg:justify-start">
             <span className="text-[19px] text-[#b9acdc]">
               @{handleOf(data)}
             </span>
-            {data.availability && (
-              <span className="flex h-[26px] items-center gap-2 rounded-lg border border-[#1f7a45] bg-gradient-to-r from-[#0e2e1d] to-[#14532d] px-2.5 text-[12.5px] font-semibold text-[#b9f5d0] shadow-[0_0_12px_rgba(34,197,94,.35)]">
-                <span className="h-2 w-2 rounded-full bg-[#22c55e]" />
-                <span dir="auto">{data.availability}</span>
-              </span>
-            )}
+            <span className="inline-flex h-[26px] items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#7C3AED,#A855F7_55%,#EC4899)] px-3 text-[12.5px] font-bold text-white shadow-[0_0_24px_rgba(168,85,247,.35)]">
+              <Crown weight="fill" aria-hidden className="text-[13px]" />
+              <span dir="auto">{data.availability ?? "Aura Master"}</span>
+            </span>
           </div>
           {roleParts.length > 0 && (
             <p
@@ -552,9 +631,9 @@ function Hero({
             <button
               type="button"
               onClick={onContact}
-              className="aura-btn h-[42px] px-5 text-[13px]"
+              className="flex h-[42px] items-center gap-2.5 rounded-[10px] border border-[#A855F7] bg-[rgba(124,58,237,.08)] px-4 text-[13px] font-semibold text-[#C084FC] transition hover:bg-[rgba(124,58,237,.2)] hover:text-white hover:shadow-[0_0_24px_rgba(168,85,247,.35)]"
             >
-              <EnvelopeSimple aria-hidden className="text-[16px]" />
+              <EnvelopeSimple aria-hidden className="text-[15px]" />
               Let&apos;s Talk
             </button>
           ) : (
@@ -567,7 +646,7 @@ function Hero({
               <ArrowRight aria-hidden className="text-[14px]" />
             </button>
           )}
-          <ShareButton name={data.name} />
+          <ShareIconButton name={data.name} />
         </div>
       </div>
     </section>
@@ -577,35 +656,19 @@ function Hero({
 /* ----------------------------------------------------------------- stats */
 
 const STAT_ICONS: ReactNode[] = [
-  <Fire
-    key="fire"
-    weight="fill"
-    aria-hidden
-    className="text-[30px] text-[#8b3cf7] drop-shadow-[0_0_10px_#7c22e0]"
-  />,
-  <span
-    key="star"
-    className="grid h-10 w-10 place-items-center rounded-full bg-[#2a1b1e]"
-  >
-    <Star
-      weight="fill"
-      aria-hidden
-      className="text-[24px] text-[#ffc42e] drop-shadow-[0_0_8px_rgba(255,190,40,.6)]"
-    />
-  </span>,
-  <Trophy
-    key="trophy"
-    weight="fill"
-    aria-hidden
-    className="text-[30px] text-[#f7b52c] drop-shadow-[0_0_8px_rgba(247,181,44,.5)]"
-  />,
-  <Heart
-    key="heart"
-    weight="fill"
-    aria-hidden
-    className="text-[30px] text-[#ee3f9d] drop-shadow-[0_0_8px_rgba(238,63,157,.55)]"
-  />,
-  <Users key="users" aria-hidden className="text-[30px] text-[#a98cf5]" />,
+  <Fire key="fire" weight="fill" aria-hidden className="text-[22px]" />,
+  <Star key="star" weight="fill" aria-hidden className="text-[22px]" />,
+  <Trophy key="trophy" weight="fill" aria-hidden className="text-[22px]" />,
+  <Heart key="heart" weight="fill" aria-hidden className="text-[22px]" />,
+  <Users key="users" aria-hidden className="text-[22px]" />,
+];
+
+const STAT_BOXES = [
+  "bg-[rgba(168,85,247,.15)] text-[#C084FC] shadow-[0_0_16px_rgba(168,85,247,.25)]",
+  "bg-[rgba(251,191,36,.13)] text-[#FBBF24] shadow-[0_0_16px_rgba(251,191,36,.2)]",
+  "bg-[rgba(251,191,36,.13)] text-[#FBBF24] shadow-[0_0_16px_rgba(251,191,36,.2)]",
+  "bg-[rgba(236,72,153,.13)] text-[#EC4899] shadow-[0_0_16px_rgba(236,72,153,.2)]",
+  "bg-[rgba(168,85,247,.15)] text-[#C084FC] shadow-[0_0_16px_rgba(168,85,247,.25)]",
 ];
 
 function statTiles(data: PageData) {
@@ -636,15 +699,20 @@ function Stats({ data }: { data: PageData }) {
   const five = tiles.length === 5;
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 md:gap-2 min-[1180px]:gap-[17px] min-[1180px]:px-1">
-      {tiles.map((tile) => (
+      {tiles.map((tile, i) => (
         <li
           key={tile.label}
           className={cx(
-            "aura-panel flex h-[71px] items-center gap-3 px-3 xl:px-4",
+            "aura-panel flex items-center gap-3.5 px-4 py-3.5 transition hover:-translate-y-0.5 hover:border-[#A855F7]",
             five && "last:col-span-2 sm:last:col-span-1",
           )}
         >
-          <span className="grid w-10 shrink-0 place-items-center text-[34px]">
+          <span
+            className={cx(
+              "grid h-11 w-11 shrink-0 place-items-center rounded-xl",
+              STAT_BOXES[i % STAT_BOXES.length],
+            )}
+          >
             {tile.icon}
           </span>
           <span className="min-w-0 xl:pl-2">
@@ -667,22 +735,22 @@ const TABS: { id: AuraTab; label: string; icon: ReactNode }[] = [
   {
     id: "about",
     label: "About",
-    icon: <User aria-hidden className="text-base sm:text-[20px]" />,
+    icon: <User aria-hidden className="text-[16px]" />,
   },
   {
     id: "gallery",
     label: "Gallery",
-    icon: <ImageIcon aria-hidden className="text-base sm:text-[20px]" />,
+    icon: <ImageIcon aria-hidden className="text-[16px]" />,
   },
   {
     id: "achievements",
     label: "Achievements",
-    icon: <Trophy aria-hidden className="text-base sm:text-[20px]" />,
+    icon: <Trophy aria-hidden className="text-[16px]" />,
   },
   {
     id: "activity",
     label: "Activity",
-    icon: <Lightning aria-hidden className="text-base sm:text-[20px]" />,
+    icon: <Lightning aria-hidden className="text-[16px]" />,
   },
 ];
 
@@ -697,7 +765,7 @@ function Tabs({
     <div
       role="tablist"
       aria-label="Profile sections"
-      className="grid grid-cols-4 gap-1 sm:grid-cols-[214fr_240fr_279fr_239fr] sm:gap-[5px]"
+      className="flex gap-1.5 overflow-x-auto rounded-full border border-[#262640] bg-[#12121F] p-1.5"
     >
       {TABS.map(({ id, label, icon }) => (
         <button
@@ -709,10 +777,10 @@ function Tabs({
           aria-selected={tab === id}
           onClick={() => onChange(id)}
           className={cx(
-            "flex h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border text-[11px] font-medium transition sm:h-[46px] sm:flex-row sm:gap-4 sm:text-[15px]",
+            "flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition",
             tab === id
-              ? "border-[#7a35ee] bg-gradient-to-r from-[#35108a] to-[#451698] font-semibold text-white shadow-[0_0_18px_rgba(110,40,230,.4)] [&_svg]:text-white"
-              : "border-[#1d1640] bg-[#0c0921] text-[#d3cdea] hover:border-[#3d2880] hover:text-white [&_svg]:text-[#b7a2ee]",
+              ? "bg-[linear-gradient(135deg,#7C3AED,#A855F7_55%,#EC4899)] text-white shadow-[0_0_24px_rgba(168,85,247,.35)] [&_svg]:text-white"
+              : "text-[#9A9AB0] hover:text-white [&_svg]:text-[#b7a2ee]",
           )}
         >
           {icon}
@@ -742,7 +810,7 @@ function Footer({
     nav.push({ label: "Contact", go: () => onGo("about", "aura-contact") });
 
   return (
-    <footer className="relative mx-auto w-full max-w-[1240px] border-t border-[#17112f] px-4 py-4">
+    <footer className="relative mx-auto w-full max-w-[1240px] border-t border-[#17112f] px-4 py-4 max-lg:pb-28">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <p className="text-[13px] text-[#a99bd0]">
           © {new Date().getFullYear()} {data.name}
@@ -975,6 +1043,9 @@ export function AuraPage({
   }, [lightbox, projectCount]);
 
   const experience = data.sections.experience;
+  const waLink = data.links.find((link) =>
+    /wa\.me|whatsapp/i.test(`${link.label} ${link.url}`),
+  );
 
   return (
     <>
@@ -1030,72 +1101,60 @@ export function AuraPage({
                 </div>
 
                 <div className="mt-4 pb-10">
-                  <div
-                    role="tabpanel"
-                    id="aura-panel-about"
-                    aria-labelledby="aura-tab-about"
-                    hidden={tab !== "about"}
-                  >
-                    <div className="grid items-start gap-4 lg:grid-cols-[383fr_592fr]">
-                      <div className="flex min-w-0 flex-col gap-4">
-                        <AboutPanel data={data} />
-                        <GalleryPreview
-                          data={data}
-                          onOpen={setLightbox}
-                          onViewAll={() => goTab("gallery")}
-                        />
-                        <QuotePanel data={data} />
+                  {tab === "about" && (
+                    <div role="tabpanel" id="aura-panel-about" aria-labelledby="aura-tab-about">
+                      <div className="grid items-start gap-4 lg:grid-cols-[383fr_592fr]">
+                        <div className="flex min-w-0 flex-col gap-4">
+                          <AboutPanel data={data} />
+                          <GalleryPreview
+                            data={data}
+                            onOpen={setLightbox}
+                            onViewAll={() => goTab("gallery")}
+                          />
+                          <QuotePanel data={data} />
+                        </div>
+                        <div className="flex min-w-0 flex-col gap-[15px]">
+                          <BadgesPanel
+                            data={data}
+                            onViewAll={() => goTab("achievements")}
+                          />
+                          <SkillsPanel data={data} />
+                          <ActivityPanel
+                            data={data}
+                            items={experience.slice(0, 4)}
+                            onViewAll={() => goTab("activity")}
+                          />
+                        </div>
                       </div>
-                      <div className="flex min-w-0 flex-col gap-[15px]">
-                        <BadgesPanel
-                          data={data}
-                          onViewAll={() => goTab("achievements")}
-                        />
-                        <SkillsPanel data={data} />
-                        <ActivityPanel
-                          data={data}
-                          items={experience.slice(0, 4)}
-                          onViewAll={() => goTab("activity")}
-                        />
+                      <div className="mt-4">
+                        <ServicesPanel data={data} />
+                      </div>
+                      <div className="mt-4">
+                        <FaqPanel data={data} />
+                      </div>
+                      <div className="mt-4">
+                        <ContactPanel data={data} send={send} />
                       </div>
                     </div>
-                    <div className="mt-4">
-                      <ServicesPanel data={data} />
-                    </div>
-                    <div className="mt-4">
-                      <FaqPanel data={data} />
-                    </div>
-                    <div className="mt-4">
-                      <ContactPanel data={data} send={send} />
-                    </div>
-                  </div>
+                  )}
 
-                  <div
-                    role="tabpanel"
-                    id="aura-panel-gallery"
-                    aria-labelledby="aura-tab-gallery"
-                    hidden={tab !== "gallery"}
-                  >
-                    <FullGallery data={data} onOpen={setLightbox} />
-                  </div>
+                  {tab === "gallery" && (
+                    <div role="tabpanel" id="aura-panel-gallery" aria-labelledby="aura-tab-gallery">
+                      <FullGallery data={data} onOpen={setLightbox} />
+                    </div>
+                  )}
 
-                  <div
-                    role="tabpanel"
-                    id="aura-panel-achievements"
-                    aria-labelledby="aura-tab-achievements"
-                    hidden={tab !== "achievements"}
-                  >
-                    <AchievementsPanel data={data} />
-                  </div>
+                  {tab === "achievements" && (
+                    <div role="tabpanel" id="aura-panel-achievements" aria-labelledby="aura-tab-achievements">
+                      <AchievementsPanel data={data} />
+                    </div>
+                  )}
 
-                  <div
-                    role="tabpanel"
-                    id="aura-panel-activity"
-                    aria-labelledby="aura-tab-activity"
-                    hidden={tab !== "activity"}
-                  >
-                    <ActivityPanel data={data} items={experience} />
-                  </div>
+                  {tab === "activity" && (
+                    <div role="tabpanel" id="aura-panel-activity" aria-labelledby="aura-tab-activity">
+                      <ActivityPanel data={data} items={experience} />
+                    </div>
+                  )}
                 </div>
               </div>
             </main>
@@ -1112,6 +1171,27 @@ export function AuraPage({
             onStep={step}
           />
         )}
+
+        {waLink ? (
+          <a
+            href={waLink.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#7C3AED,#A855F7_55%,#EC4899)] py-3.5 text-[15px] font-extrabold text-white shadow-[0_8px_30px_rgba(124,58,237,.5)] lg:hidden"
+          >
+            <WhatsappLogo weight="fill" aria-hidden className="text-[19px]" />
+            Chat on WhatsApp
+          </a>
+        ) : canContact(data) ? (
+          <button
+            type="button"
+            onClick={() => goTab("about", "aura-contact")}
+            className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#7C3AED,#A855F7_55%,#EC4899)] py-3.5 text-[15px] font-extrabold text-white shadow-[0_8px_30px_rgba(124,58,237,.5)] lg:hidden"
+          >
+            <EnvelopeSimple aria-hidden className="text-[18px]" />
+            Get in Touch — Let&apos;s Talk
+          </button>
+        ) : null}
       </div>
     </>
   );

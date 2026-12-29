@@ -67,3 +67,5 @@ export { Quotes } from "@phosphor-icons/react/dist/ssr/Quotes";
 export { CaretLeft } from "@phosphor-icons/react/dist/ssr/CaretLeft";
 export { CaretRight } from "@phosphor-icons/react/dist/ssr/CaretRight";
 export { Bell } from "@phosphor-icons/react/dist/ssr/Bell";
+export { SealCheck } from "@phosphor-icons/react/dist/ssr/SealCheck";
+export { WhatsappLogo } from "@phosphor-icons/react/dist/ssr/WhatsappLogo";

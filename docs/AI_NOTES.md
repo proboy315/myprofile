@@ -451,3 +451,60 @@ numbers back, that is a deliberate reversal — record it here first.
   light surfaces; `bg-wash` is var-driven now, don't re-hardcode it.
 - Keep QR/share-code containers light-backed for scanning.
 - Append your dated entry below; do not rewrite history.
+
+---
+
+## 2026-12-28 (6) — Prototype/report fidelity pass + duplicate-sections bug fix
+
+**Owner instruction:** design/CSS issues remain; the homepage must show
+an example-page type; solve the bugs. He pasted (a) a standalone HTML
+prototype of the AuraTool profile and (b) a phased redesign report
+(Phase 1 visual, Phase 2 gamification engine, Phase 3 Generator/Pro).
+
+### Bug verified and fixed
+
+`/example` rendered Gallery/Credentials/Experience content twice in the
+DOM (About-tab previews plus full tab panels, all SSR'd with `hidden`).
+Tab panels now render only when active — initial HTML has each heading
+once. Trade-off recorded: non-active tab content is client-rendered
+(project detail pages remain crawlable), which is the correct behaviour
+for a tabbed profile app and matches the report's acceptance criteria.
+
+### Prototype details ported (Phase 1 of the report)
+
+- Sidebar 170px → **240px**, filled gradient crown logo, roomier nav
+  items, CTA card pinned to the sidebar bottom.
+- Cover banner is now the prototype's inline **SVG scene** (violet moon
+  with craters, blurred clouds, cloaked silhouette) instead of CSS
+  shapes; handwritten tagline stays Caveat Brush.
+- Avatar: gradient-ring padding style with **gold filled crown** and
+  the prototype online dot; verified seal (SealCheck) beside the name;
+  gradient master pill (owner availability text, "Aura Master" fallback).
+- Hero actions match the prototype: outlined Let's Talk + square icon
+  share button (topbar keeps the labelled Share pill).
+- Stat tiles gained tinted icon boxes (purple/gold/pink); tabs became
+  the prototype's single pill container; activity rows use thumb boxes
+  with pill chips; gallery tiles are square; cards radius 18px.
+- **Sticky mobile CTA** on Aura profiles: WhatsApp chat button when the
+  owner linked WhatsApp (wa.me), otherwise Get in Touch → contact panel.
+- Homepage no longer shows stale light-template screenshots: the wide
+  shot, phone shot and editor shot are **live mocks built from the
+  sample page data** (AuraMockPreview/FormMock), so the homepage always
+  shows the current example-page design.
+
+### Deliberately still not built (report Phase 2–3, needs its own pass)
+
+XP engine, levels, follow system, real notifications, leaderboard with
+real rankings, AI Generator, Go-Pro gating. These need data-model and
+store work (follow edges, XP events) — inventing static numbers was
+already rejected. Do them as a separate deliberate step when the owner
+asks; the visual slots (stats row, badges, bell, activity) are ready.
+
+### Instructions to the next AI (from this entry)
+
+- Tab panels: keep conditional rendering (no SSR duplicates). If SEO
+  for tab content is revisited, prefer rendering panels server-side
+  only for the default tab plus real project pages.
+- Homepage visuals must stay live mocks from SAMPLE data — do not
+  reintroduce screenshot files that drift from the design.
+- Append your dated entry below; do not rewrite history.
