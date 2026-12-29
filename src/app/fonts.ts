@@ -64,6 +64,44 @@ const martian = localFont({
   preload: false,
 });
 
-export const fontVariables = [mona, newsreader, martian]
+
+/**
+ * Inter and Caveat Brush belong to the Aura profile template
+ * (components/page/aura-page.tsx), which ports the owner's AuraTool
+ * reference design: Inter for UI text, Caveat Brush for the handwritten
+ * motto. Same self-hosted rule as above — never Google Fonts.
+ */
+const inter = localFont({
+  src: [
+    {
+      path: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+      weight: "100 900",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2",
+      weight: "100 900",
+      style: "normal",
+    },
+  ],
+  variable: "--font-inter",
+  display: "swap",
+  preload: false,
+});
+
+const caveat = localFont({
+  src: [
+    {
+      path: "../../node_modules/@fontsource/caveat-brush/files/caveat-brush-latin-400-normal.woff2",
+      weight: "400",
+      style: "normal",
+    },
+  ],
+  variable: "--font-caveat",
+  display: "swap",
+  preload: false,
+});
+
+export const fontVariables = [mona, newsreader, martian, inter, caveat]
   .map((font) => font.variable)
   .join(" ");

@@ -40,11 +40,28 @@ export async function generateMetadata(): Promise<Metadata> {
  * llms.txt and here within minutes of publishing, so Google and AI
  * crawlers find it without anyone submitting a URL by hand.
  */
-export default async function ExplorePage() {
+export default async function ExplorePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
   const [origin, pages] = await Promise.all([siteOrigin(), publishedPages()]);
-  const people = [...pages].sort((a, b) =>
+  // The Aura template's topbar search lands here (?q=…): filter the
+  // directory by name, role, handle, place or intro words.
+  const rawQ = ((await searchParams).q ?? "").trim();
+  const q = rawQ.toLowerCase();
+  const sorted = [...pages].sort((a, b) =>
     a.portfolio.name.localeCompare(b.portfolio.name),
   );
+  const people = q
+    ? sorted.filter(({ portfolio }) =>
+        [portfolio.name, portfolio.role, portfolio.handle, portfolio.location, portfolio.intro]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase()
+          .includes(q),
+      )
+    : sorted;
 
   const directorySchema = {
     "@context": "https://schema.org",
@@ -82,10 +99,18 @@ export default async function ExplorePage() {
         </h1>
         <p className="mt-5 max-w-[38em] text-lg leading-relaxed text-muted">
           Every published portfolio page on this site, in one place.{" "}
-          {people.length
-            ? `${people.length} ${people.length === 1 ? "page is" : "pages are"} live right now — open one to see their work, services and how to hire them.`
+          {sorted.length
+            ? `${sorted.length} ${sorted.length === 1 ? "page is" : "pages are"} live right now — open one to see their work, services and how to hire them.`
             : "No pages yet — be the first name on this list."}
         </p>
+        {q && (
+          <p className="mt-4 text-lg">
+            Results for &ldquo;{rawQ}&rdquo; —{" "}
+            <Link href="/explore" className="link font-medium">
+              clear search
+            </Link>
+          </p>
+        )}
 
         {people.length ? (
           <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -128,11 +153,25 @@ export default async function ExplorePage() {
           </ul>
         ) : (
           <div className="mt-12 rounded-2xl border border-dashed border-[#c9c5b6] p-10 text-center">
-            <p className="text-lg text-[#625e53]">This list fills itself as people publish.</p>
-            <Link href="/signup" className="btn btn-accent mt-6 min-h-13 px-6">
-              Claim your page
-              <ArrowRight aria-hidden weight="bold" />
-            </Link>
+            {q ? (
+              <>
+                <p className="text-lg text-[#625e53]">
+                  No pages match &ldquo;{rawQ}&rdquo; yet. Try a name, a role
+                  or a place.
+                </p>
+                <Link href="/explore" className="btn btn-accent mt-6 min-h-13 px-6">
+                  Clear search
+                </Link>
+              </>
+            ) : (
+              <>
+                <p className="text-lg text-[#625e53]">This list fills itself as people publish.</p>
+                <Link href="/signup" className="btn btn-accent mt-6 min-h-13 px-6">
+                  Claim your page
+                  <ArrowRight aria-hidden weight="bold" />
+                </Link>
+              </>
+            )}
           </div>
         )}
       </main>

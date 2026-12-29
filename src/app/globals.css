@@ -668,3 +668,59 @@ main > .section:not(.band, .tint, .loud)
       inset 0 1px 0 rgb(255 255 255 / 0.16);
   }
 }
+
+/* Aura profile template primitives (components/page/aura-page.tsx).
+   Colours are the reference design's fixed palette, scoped by these
+   prefixed class names so no other look is affected. */
+@layer components {
+  .aura-panel {
+    border: 1px solid #261d4a;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #100c28 0%, #0a0720 100%);
+  }
+
+  .aura-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #6d22e8, #9b45fa);
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgb(139 60 247 / 0.45);
+    transition: filter 0.2s;
+  }
+
+  .aura-btn:hover {
+    filter: brightness(1.15);
+  }
+
+  .aura-brush {
+    font-family: var(--font-caveat), "Caveat Brush", cursive;
+  }
+}
+
+@keyframes aura-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.aura-rise {
+  animation: aura-rise 0.25s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura-rise {
+    animation: none;
+  }
+}

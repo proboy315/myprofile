@@ -317,3 +317,79 @@ profile-link presets. Live curl smoke on home/signup/public pages.
   in scoped `[data-look="..."]` blocks, never global element styles.
 - Do not change DEFAULT_LOOK away from aura without the owner's say-so.
 - Append your dated entry below; do not rewrite history.
+
+---
+
+## 2026-12-28 (4) — AuraTool reference code ported as the Aura profile template
+
+**Owner instruction:** the palette-only Aura pass (entry 3) was "not what I
+expected". He supplied reference code (`convert-image-to-webpage.zip`, a
+Vite/React "AuraTool" profile dashboard) and asked for the full code to be
+inspected and implemented so users can set this style on their own
+profiles — with normal, human text and a professional result a recruiter
+would trust.
+
+The zip itself was uploaded by the owner to **main** at
+`public/sample/convert-image-to-webpage.zip` (commit `c53b0af`). It is
+deliberately NOT copied onto this branch — merging would collide with
+main's identical file. Extract it from `origin/main` if you need it again.
+
+### What the reference actually is
+
+Dark dashboard-profile app: 170px sidebar (crown logo, gradient-active nav,
+Go-Pro card), sticky topbar (search, notifications, ringed avatar), hero
+with violet-moon banner + handwritten motto, circular crowned avatar,
+5 stat tiles, tabs (About/Gallery/Achievements/Activity), hex badges,
+skill pills, activity feed, gallery lightbox. Its five JPG assets
+(avatar, banner, four gallery images) are **missing from the zip**, and
+its numbers (Lv.42, XP, followers, likes, leaderboard) are invented demo
+data for a fictional app, not profile facts.
+
+### What changed
+
+- **The Aura look is now a template, not just a palette.**
+  `PortfolioPage` renders `aura-page.tsx` when `look === "aura"`; every
+  other look keeps the classic sections. PageShell's header/footer are
+  bypassed for Aura; the owner/sample bar, skip link, schema and metadata
+  are untouched. `looks.ts` comment records this.
+- **`aura-page.tsx`** (client): sidebar with owner name + @handle brand,
+  nav (My Profile/About/Gallery/Achievements/Activity/Contact), CTA card
+  linking signup, wave footer art; topbar with a real `/explore?q=`
+  search, Let's Talk button, existing ShareButton, ringed avatar; hero
+  with a CSS violet-moon/hills/star banner (no asset needed), Caveat
+  Brush motto from the owner's statement (only when short), circular
+  avatar + crown + availability dot, @handle + availability pill, role
+  split on "•", first-sentence intro headline (+ PK flag when location
+  is Pakistan), statement line, link pills; stat tiles from the owner's
+  stats or honest derived counts; tabs whose panels are all rendered
+  server-side and toggled hidden (crawlable), lightbox with keyboard
+  navigation.
+- **`aura-panels.tsx`**: About (bio + location/email/link rows), gallery
+  preview, Services panel (Quote panel fallback), hexagon badges built
+  from real credentials with keyword-chosen emblems, skills pills,
+  activity rows from real experience, full gallery from real projects,
+  achievements from credentials, FAQ, and the existing contact form.
+- **Fonts/icons**: Inter + Caveat Brush added self-hosted in `fonts.ts`
+  (same no-Google rule); needed Phosphor icons added to `icons.ts`
+  (`Quotes`/`Diamond` stand in for the reference's quote/gem glyphs).
+- **`/explore?q=` filter** added so the Aura topbar search goes somewhere
+  real; canonical/metadata unchanged.
+
+### Deliberately NOT ported (owner may revisit)
+
+Generator, Leaderboard, Settings, Go-Pro/upgrade modal, fake XP/levels/
+followers/likes, fake verified seal, fake notifications/activity, image
+upload on public pages. Reason: a recruiter-facing profile must show
+real work and dates; invented game numbers would damage trust. The
+visual design language is ported faithfully; the data is always the
+owner's own.
+
+### Instructions to the next AI (from this entry)
+
+- New Aura panels go in `aura-panels.tsx` using `.aura-panel`/`.aura-btn`
+  (globals.css) and data-driven content only — never invent counts.
+- Static export (`lib/export.ts`) still renders the classic portfolio
+  style for Aura pages; that is a known limitation, fix only if an
+  export surface ever returns. Project detail pages also keep the
+  classic shell for Aura owners — intentional for now.
+- Append your dated entry below; do not rewrite history.
