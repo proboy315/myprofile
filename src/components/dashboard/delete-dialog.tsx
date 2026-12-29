@@ -38,7 +38,7 @@ export function DeleteDialog({
         ref={dialog}
         aria-labelledby={`${id}-title`}
         aria-describedby={`${id}-detail`}
-        className="m-auto w-[min(28rem,calc(100%-2.5rem))] rounded-2xl bg-white p-6 text-left text-base font-normal whitespace-normal"
+        className="m-auto w-[min(28rem,calc(100%-2.5rem))] rounded-2xl bg-[#100c28] p-6 text-left text-base font-normal whitespace-normal"
       >
         <h2 id={`${id}-title`} className="heading text-xl break-words">
           {title}

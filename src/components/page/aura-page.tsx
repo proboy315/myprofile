@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
+  Bell,
   CaretLeft,
   CaretRight,
   Check,
@@ -248,6 +249,26 @@ function Topbar({
   onContact: () => void;
   onTop: () => void;
 }) {
+  const [bellOpen, setBellOpen] = useState(false);
+  const bellRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!bellOpen) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent) {
+        if (e.key === "Escape") setBellOpen(false);
+      } else if (bellRef.current && !bellRef.current.contains(e.target as Node)) {
+        setBellOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [bellOpen]);
+
   return (
     <header className="sticky top-0 z-20 h-[66px] border-b border-[#1d1640] bg-[#07041a]/95 backdrop-blur">
       <div className="mx-auto flex h-full max-w-[1240px] items-center gap-3 pr-[25px] pl-4 lg:pl-[35px]">
@@ -289,6 +310,26 @@ function Topbar({
               Let&apos;s Talk
             </button>
           )}
+          <div className="relative hidden sm:block" ref={bellRef}>
+            <button
+              type="button"
+              onClick={() => setBellOpen((open) => !open)}
+              aria-expanded={bellOpen}
+              aria-label="Notifications"
+              className="grid h-11 w-11 place-items-center rounded-full border border-[#1f1844] bg-[#0e0a24] text-[20px] text-[#c9bdf0] hover:text-white"
+            >
+              <Bell aria-hidden />
+            </button>
+            {bellOpen && (
+              <div className="aura-panel aura-rise absolute top-12 right-0 z-30 w-72 p-4 shadow-2xl shadow-black">
+                <p className="text-sm font-bold">Notifications</p>
+                <p className="mt-1.5 text-[13px] leading-5 text-[#aaa3c6]">
+                  You&apos;re all caught up. New messages and page activity
+                  will show up here.
+                </p>
+              </div>
+            )}
+          </div>
           <ShareButton name={data.name} />
           <button
             type="button"
@@ -348,9 +389,14 @@ function Hero({
           aria-hidden="true"
         />
         <div
-          className="absolute top-[5%] right-[7%] h-[210px] w-[210px] rounded-full bg-[radial-gradient(circle_at_38%_32%,#f5ebff_0%,#c084fc_36%,#8b3cf7_64%,#4c1d95_84%,rgba(76,29,149,0)_78%)] opacity-90 shadow-[0_0_110px_35px_rgba(139,60,247,0.45)] lg:h-[290px] lg:w-[290px]"
+          className="absolute top-[5%] right-[7%] h-[210px] w-[210px] overflow-hidden rounded-full bg-[radial-gradient(circle_at_38%_32%,#f5ebff_0%,#c084fc_36%,#8b3cf7_64%,#4c1d95_84%,rgba(76,29,149,0)_78%)] opacity-90 shadow-[0_0_110px_35px_rgba(139,60,247,0.45)] lg:h-[290px] lg:w-[290px]"
           aria-hidden="true"
-        />
+        >
+          <span className="absolute top-[18%] left-[22%] h-[16%] w-[16%] rounded-full bg-[#7c3aed]/35 blur-[2px]" />
+          <span className="absolute top-[30%] left-[55%] h-[10%] w-[10%] rounded-full bg-[#581c87]/40 blur-[1px]" />
+          <span className="absolute top-[58%] left-[38%] h-[12%] w-[12%] rounded-full bg-[#7c3aed]/30 blur-[2px]" />
+          <span className="absolute top-[12%] left-[66%] h-[8%] w-[8%] rounded-full bg-[#e9d5ff]/25 blur-[1px]" />
+        </div>
         <svg
           viewBox="0 0 1200 220"
           preserveAspectRatio="none"
@@ -998,11 +1044,7 @@ export function AuraPage({
                           onOpen={setLightbox}
                           onViewAll={() => goTab("gallery")}
                         />
-                        {data.sections.service.length ? (
-                          <ServicesPanel data={data} />
-                        ) : (
-                          <QuotePanel data={data} />
-                        )}
+                        <QuotePanel data={data} />
                       </div>
                       <div className="flex min-w-0 flex-col gap-[15px]">
                         <BadgesPanel
@@ -1016,6 +1058,9 @@ export function AuraPage({
                           onViewAll={() => goTab("activity")}
                         />
                       </div>
+                    </div>
+                    <div className="mt-4">
+                      <ServicesPanel data={data} />
                     </div>
                     <div className="mt-4">
                       <FaqPanel data={data} />

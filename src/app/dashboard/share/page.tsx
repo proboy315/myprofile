@@ -129,7 +129,7 @@ export default async function SharePage() {
           <Link
             key={card.href}
             href={card.href}
-            className="group rounded-2xl border border-line bg-white p-6 transition hover:border-ink"
+            className="group rounded-2xl border border-line bg-[#100c28] p-6 transition hover:border-ink"
           >
             <span className="heading text-xl">{card.title}</span>
             <span className="mt-2 block leading-relaxed text-muted">{card.text}</span>

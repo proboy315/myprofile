@@ -88,7 +88,7 @@ const FAQS = [
 ];
 
 const heading = "display text-[clamp(2.25rem,5.2vw,4.25rem)]";
-const lead = "mt-5 text-lg leading-relaxed text-[#625e53]";
+const lead = "mt-5 text-lg leading-relaxed text-muted";
 
 export default async function HomePage() {
   const [account, list, origin, published] = await Promise.all([
@@ -137,7 +137,7 @@ export default async function HomePage() {
         <LandingHero host={host} />
         <Strip words={PARTS.map((part) => part.name)} />
 
-        <div className="bg-white text-[#17140a]">
+        <div className="border-y border-line">
           <section className="shell pt-20 lg:pt-32">
             <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
               <div className="max-w-[40rem]">
@@ -150,7 +150,7 @@ export default async function HomePage() {
               </div>
               <Link
                 href="/example"
-                className="btn min-h-13 border-[#8b877a] px-6 hover:border-[#17140a]"
+                className="btn min-h-13 border-edge px-6 hover:border-ink"
               >
                 Open the example page
                 <ArrowRight aria-hidden weight="bold" />
@@ -162,14 +162,14 @@ export default async function HomePage() {
                 width={2200}
                 height={1421}
                 alt="Hania Yousaf's example portfolio, with a large portrait, selected work and a contact form"
-                className="h-auto w-[94%] rounded-2xl border border-[#e4e2da]"
+                className="shot-glow h-auto w-[94%] rounded-2xl border border-line"
               />
               <Picture
                 src={samplePhone.src}
                 width={780}
                 height={1688}
                 alt="The same page on a phone"
-                className="absolute right-0 bottom-0 h-auto w-[23%] rounded-[clamp(0.75rem,2vw,1.75rem)] border-[clamp(3px,0.6vw,8px)] border-[#17140a]"
+                className="absolute right-0 bottom-0 h-auto w-[23%] rounded-[clamp(0.75rem,2vw,1.75rem)] border-[clamp(3px,0.6vw,8px)] border-ink"
               />
             </div>
           </section>
@@ -190,11 +190,11 @@ export default async function HomePage() {
               width={1640}
               height={1247}
               alt="The form for editing a project, with a name, short description and cover picture"
-              className="h-auto rounded-2xl border border-[#e4e2da] lg:col-span-7"
+              className="shot-glow h-auto rounded-2xl border border-line lg:col-span-7"
             />
           </section>
 
-          <section className="bg-[#f6f4ef] py-20 lg:py-32">
+          <section className="border-y border-line bg-wash py-20 lg:py-32">
             <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-5">
                 <h2 className={heading}>Use the parts you need</h2>
@@ -203,14 +203,14 @@ export default async function HomePage() {
                   your mind any time. Anything you leave empty never shows.
                 </p>
               </div>
-              <dl className="border-b border-[#d5d2c6] lg:col-span-7">
+              <dl className="border-b border-line lg:col-span-7">
                 {PARTS.map((part) => (
                   <div
                     key={part.name}
-                    className="grid gap-x-8 gap-y-1 border-t border-[#d5d2c6] py-6 sm:grid-cols-[11rem_1fr]"
+                    className="grid gap-x-8 gap-y-1 border-t border-line py-6 sm:grid-cols-[11rem_1fr]"
                   >
                     <dt className="heading text-xl">{part.name}</dt>
-                    <dd className="text-lg leading-relaxed">{part.text}</dd>
+                    <dd className="text-lg leading-relaxed text-[#d8d3ee]">{part.text}</dd>
                   </div>
                 ))}
               </dl>
@@ -240,7 +240,7 @@ export default async function HomePage() {
               width={780}
               height={1688}
               alt="A finished portfolio page on a phone, ready to share from a bio or a business card"
-              className="h-auto w-full max-w-[26rem] justify-self-center rounded-2xl border border-[#e4e2da] lg:col-span-7 lg:order-1"
+              className="shot-glow h-auto w-full max-w-[26rem] justify-self-center rounded-2xl border border-line lg:col-span-7 lg:order-1"
             />
           </section>
         </div>
@@ -264,11 +264,11 @@ export default async function HomePage() {
                 </p>
               )}
             </div>
-            <dl className="border-b border-[#d5d2c6] lg:col-span-7">
+            <dl className="border-b border-line lg:col-span-7">
               {FAQS.map((faq) => (
-                <div key={faq.q} className="border-t border-[#d5d2c6] py-6">
+                <div key={faq.q} className="border-t border-line py-6">
                   <dt className="heading text-xl">{faq.q}</dt>
-                  <dd className="mt-2 text-lg leading-relaxed">{faq.a}</dd>
+                  <dd className="mt-2 text-lg leading-relaxed text-muted">{faq.a}</dd>
                 </div>
               ))}
             </dl>

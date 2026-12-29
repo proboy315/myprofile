@@ -393,3 +393,61 @@ owner's own.
   export surface ever returns. Project detail pages also keep the
   classic shell for Aura owners — intentional for now.
 - Append your dated entry below; do not rewrite history.
+
+---
+
+## 2026-12-28 (5) — Whole product rebuilt in the Aura reference style
+
+**Owner instruction:** the entry-4 result was still "not as expected". He
+wants the reference design same-to-same across the whole project: the
+homepage too (with Create buttons), settings for everything, and every
+created profile in that style. "Again rebuild the whole project."
+
+Root cause found: only public Aura profiles had the new template. The
+homepage still contained hardcoded light sections (`bg-white` wrapper,
+light borders/text), the dashboard body/cards were light, and the auth
+screens used the old split look (login even forced the marigold panel).
+
+### What changed
+
+- **Homepage (`(home)/page.tsx`, `landing/hero.tsx`, `look-scope.tsx`)**:
+  all hardcoded light colours removed — sections now ride the look
+  variables (Aura is the default, so the page is fully dark neon with
+  glowing screenshot frames); the hero gains the violet moon glow and a
+  crown in the Aura look; `LookScope` now sets `data-look` so the scoped
+  Aura CSS actually applies on landing/explore (it silently did not
+  before). Explore's empty-state colours moved to vars too.
+- **Dashboard + auth (.aura-dash)**: new dark scope in globals.css flips
+  every shared variable (bg, ink, muted, line, field, accent) and
+  overrides `btn-ink`/`btn-accent` to the violet gradient, `bg-ink` to
+  violet, and dark inputs with violet focus. `--color-wash` is now
+  `var(--wash)` (light by default, #0d0a22 in Aura scopes) instead of a
+  fixed light hex. All white dashboard cards/dialogs became #100c28
+  panels; yellow `bg-brand` chips became violet; the QR container stays
+  white on purpose (scannability). Dashboard layout wrapper carries
+  `.aura-dash`; `AuthShell` is dark on the form side (moon glows, Inter)
+  while its panel still previews the chosen look, and login now uses
+  the Aura panel instead of marigold. A leftover "PostgreSQL" wording in
+  analytics copy was neutralized.
+- **Aura profile fidelity**: notification bell added to the topbar with
+  an honest "all caught up" dropdown (no fake notifications); moon
+  gained crater shading; the Quote panel is back in the left column as
+  in the reference and Services became a full-width panel below the
+  grid, so nothing is lost.
+
+### Still deliberately real-data only
+
+The owner's standing instruction is that text stays normal/human and
+professional for recruiters, while the *design* matches the reference
+same-to-same. So layouts, colours, panels and interactions mirror the
+source, but stats/labels/content always come from the owner's own data
+(no invented XP/levels/likes). If he explicitly asks for the fake
+numbers back, that is a deliberate reversal — record it here first.
+
+### Instructions to the next AI (from this entry)
+
+- New app surfaces (dashboard, auth, landing) get `.aura-dash` (or ride
+  the Aura look vars on the landing) — never introduce new hardcoded
+  light surfaces; `bg-wash` is var-driven now, don't re-hardcode it.
+- Keep QR/share-code containers light-backed for scanning.
+- Append your dated entry below; do not rewrite history.

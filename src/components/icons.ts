@@ -66,3 +66,4 @@ export { User } from "@phosphor-icons/react/dist/ssr/User";
 export { Quotes } from "@phosphor-icons/react/dist/ssr/Quotes";
 export { CaretLeft } from "@phosphor-icons/react/dist/ssr/CaretLeft";
 export { CaretRight } from "@phosphor-icons/react/dist/ssr/CaretRight";
+export { Bell } from "@phosphor-icons/react/dist/ssr/Bell";

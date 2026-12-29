@@ -173,7 +173,7 @@ export function AppearanceForm({
                 aria-label="Accent colour"
                 value={accent ?? LOOKS[look].accent}
                 onChange={(event) => set({ accent: event.target.value })}
-                className="h-12 w-20 rounded-lg border border-edge bg-white p-1"
+                className="h-12 w-20 rounded-lg border border-edge bg-[#100c28] p-1"
               />
               {accent ? (
                 <button

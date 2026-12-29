@@ -149,7 +149,7 @@ function LeaveGuard({ active }: { active: boolean }) {
     <dialog
       ref={dialog}
       aria-labelledby="leave-title"
-      className="m-auto w-[min(26rem,calc(100%-2.5rem))] rounded-2xl bg-white p-6"
+      className="m-auto w-[min(26rem,calc(100%-2.5rem))] rounded-2xl bg-[#100c28] p-6"
     >
       <h2 id="leave-title" className="heading text-xl">
         Leave without saving?

@@ -27,7 +27,7 @@ export default async function LoginPage() {
         </>
       }
       name="Welcome back"
-      look="marigold"
+      look="aura"
     >
       <Form action={signIn} className="grid gap-5">
         <TextField

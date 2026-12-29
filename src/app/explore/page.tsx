@@ -152,10 +152,10 @@ export default async function ExplorePage({
             })}
           </ul>
         ) : (
-          <div className="mt-12 rounded-2xl border border-dashed border-[#c9c5b6] p-10 text-center">
+          <div className="mt-12 rounded-2xl border border-dashed border-line p-10 text-center">
             {q ? (
               <>
-                <p className="text-lg text-[#625e53]">
+                <p className="text-lg text-muted">
                   No pages match &ldquo;{rawQ}&rdquo; yet. Try a name, a role
                   or a place.
                 </p>
@@ -165,7 +165,7 @@ export default async function ExplorePage({
               </>
             ) : (
               <>
-                <p className="text-lg text-[#625e53]">This list fills itself as people publish.</p>
+                <p className="text-lg text-muted">This list fills itself as people publish.</p>
                 <Link href="/signup" className="btn btn-accent mt-6 min-h-13 px-6">
                   Claim your page
                   <ArrowRight aria-hidden weight="bold" />
