@@ -37,6 +37,12 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "src/glow",
+    "src/App.tsx",
+    "src/main.tsx",
+    "src/utils",
+    "src/vite-env.d.ts",
+    "vite.config.ts"
   ]
 }
