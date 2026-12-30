@@ -635,3 +635,57 @@ back out of the root (it is archived in `docs/clone-conflicts/` because Vite
 auto-loads it and breaks without `@tailwindcss/postcss`). The sentence above
 saying `.git` was untouched is therefore not accurate for the end of this
 session — everything was restored and the suite was re-run afterwards.
+
+---
+
+## 2026-12-30 (4) — Vercel `NEXT_NO_VERSION` fix: Next.js toolchain restored to root
+
+**Reported failure (Vercel build log):**
+`Error: [NEXT_NO_VERSION] No Next.js version detected. Make sure your
+package.json has "next" in either "dependencies" or "devDependencies".`
+
+**Cause:** the sync commit `cf818a2` ("Sync repository files") put the
+Arena preview-harness Vite scaffold at the repository root — a
+`package.json` named `react-vite-tailwind` with `vite build` and **no
+`next` dependency** — while `vercel.json` (`"framework": "nextjs"`),
+`next.config.ts` and the whole product (`src/app`, `src/actions`,
+`src/components`, `src/lib`, `src/proxy.ts`) are a Next.js 16 app.
+Vercel therefore selected the Next.js framework and then failed because
+`next` was not installed. The other lines in that log were noise from
+the same wrong scaffold: the `esbuild` install-scripts warning and the
+"1 critical severity vulnerability" both came from the Vite dependency
+tree; the `Unknown env config "cache-dir"` warning is Vercel's own npm
+setup and is harmless.
+
+**Fix:**
+
+- Restored the original Next.js toolchain files to the root from the
+  byte-for-byte archives that `docs/clone-conflicts/` was keeping for
+  exactly this: `package.json`, `package-lock.json`, `tsconfig.json`,
+  `postcss.config.mjs` (`next` 16.4.6, `next build`, plus the
+  `check`/`prebuild` script). Added `engines.node >=20.9.0` (Next 16's
+  minimum) so Vercel pins a supported Node instead of guessing.
+- Removed the Vite-only preview files from the production tree:
+  `index.html`, `vite.config.ts`, `tsconfig.app.json`, `src/App.tsx`,
+  `src/main.tsx`, `src/index.css`, `src/vite-env.d.ts`, `src/glow/**`,
+  `src/assets/glow/**`, `src/utils/cn.ts`. They are not referenced by
+  the Next app (`src/app`/`src/lib`/`src/components` never imported
+  them), but Next's default `tsconfig` include (`**/*.ts(x)`) type-checked
+  them and failed on `vite`/`clsx`/`tailwind-merge`/`.webp` imports, so
+  keeping them in `src/` broke `next build` too. They remain recoverable
+  from commit `cf818a2` in git history if ever needed again.
+- Removed the now-redundant `docs/clone-conflicts/` archive (its four
+  files now live at the root again). Two `package.json` files in one
+  repo is how this confusion started.
+
+**Supersedes:** the earlier entries above that said the four toolchain
+files must stay out of the root. That rule existed only so the Arena
+single-file preview harness could build with Vite. Production deploys
+to Vercel are the Next.js app; **never sync a Vite scaffold
+`package.json` over the root again** — if a browser-only preview is
+needed, put it in its own folder with its own `package.json`.
+
+**Verified (clean install):** `rm -rf node_modules .next && npm ci`
+(0 vulnerabilities) → `npm run check` OK → `npx next typegen &&
+npm run typecheck` clean → `npm run lint` clean → `npm run build` OK
+(34 pages, same route table as the original baseline).
