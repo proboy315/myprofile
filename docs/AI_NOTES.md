@@ -451,3 +451,187 @@ numbers back, that is a deliberate reversal — record it here first.
   light surfaces; `bg-wash` is var-driven now, don't re-hardcode it.
 - Keep QR/share-code containers light-backed for scanning.
 - Append your dated entry below; do not rewrite history.
+
+---
+
+## 2026-12-30 — Workspace root clone + AuraTool preview app (Vite, in src/aura)
+
+**Requested:** clone `proboy315/myprofile` into the workspace root (no nested
+folder, full Git history preserved, no commits/pushes), then build a profile
+generator so a generated profile looks like the Aura reference and setup is
+effortless for normal users: name suggestions, recommendations, something to
+show off, clean visuals and animation.
+
+**What changed (preview app only):** a self-contained Vite/React version of
+the AuraTool idea now lives in `src/App.tsx`, `src/main.tsx`, `src/index.css`,
+`src/aura/**`, `src/assets/aura/**`, `index.html` and `tsconfig.app.json`.
+It is hash-routed (`#/`, `#/create`, `#/u/<handle>`) and stores profiles and
+drafts in `localStorage` only. It does **not** replace the Next.js product:
+`src/app`, `src/actions`, `src/components`, `src/lib`, `src/lib/store.ts`
+(GitHub JSON storage), `src/app/sitemap.ts`, `robots.ts`, `schema-org.ts`,
+`src/lib/seo.ts`, `src/lib/export.ts` are unchanged. No database, no new
+tracking, no external API calls.
+
+- **Generator:** four steps (You → Story → Showcase → Publish). Required:
+  name, address, role. Curated templates (developer, designer, creator,
+  founder, student), local role/skill/headline/bio/handle suggestions built
+  from the owner's own answers (no third-party model is called), image upload
+  resized to WebP in-browser (EXIF stripped), live preview with the real
+  layout, Aura Index quick wins, Google snippet + JSON-LD preview.
+- **Profile (`#/u/<handle>`):** Aura reference layout — sidebar, searchable
+  topbar, moonlit cover, crown avatar, stat tiles, About/Gallery/Achievements/
+  Activity tabs, keyboard-operable lightbox. Every stat is computed from real
+  profile data (Aura Index 0–100, level 1–10, earned badges, dated activity).
+  No invented followers, likes or XP were added, per the standing rule above.
+- **SEO/AEO on the preview:** static indexable metadata in `index.html`, per-view
+  title/description/robots/canonical updates, `WebApplication` + visible
+  `FAQPage` on the landing page, `ProfilePage` + `Person` (with `sameAs`,
+  `knowsAbout`, `PostalAddress`) only on real profiles; 404 view is
+  `noindex,follow` and removes stale JSON-LD. Descriptions capped at 158
+  chars. Fonts self-hosted through `@fontsource` (inlined), no third-party
+  requests, no extra libraries.
+- **Toolchain:** this workspace must build with Vite and serves one
+  `dist/index.html`. The repo's `package.json`, `package-lock.json`,
+  `tsconfig.json` and `postcss.config.mjs` therefore cannot sit at the root;
+  byte-for-byte copies and the rationale are in `docs/clone-conflicts/`
+  (`@tailwindcss/postcss` breaks the Vite CSS pipeline). To run the Next app,
+  restore those four files and follow `README.md` / `vercel.json`.
+
+**Verified:** `npx tsc -p tsconfig.app.json --noEmit` clean; `npm run build`
+(single 1.13 MB HTML, 606 KB gzipped, images + fonts inlined, no external
+asset URLs); headless Chrome smoke suite of 59 checks passed with 0 runtime
+errors (landing → generator with suggestions → publish → tabs, search,
+lightbox, keyboard → edit/save/activity → demo profile → 404 → 390 px mobile
+drawer/overflow). Original Next baseline separately re-verified in a clean
+clone: `check`, `next typegen && typecheck`, `lint`, `build` all pass.
+No commits or pushes were made.
+
+**Do not undo:** the four archived toolchain files (Vite needs them out of the
+root); the `.git` history; the static SEO tags in `index.html`; the FAQ
+schema mirroring visible FAQ text; the rule that generated stats come only
+from real profile data.
+
+---
+
+## 2026-12-30 (2) — Friendly rebrand: AuraTool -> Starlight, simpler copy, clearer process, visual polish
+
+**Requested (owner, in Roman Urdu):** do not use "aura"-type words; use engaging,
+positive English; make the environment beginner-friendly; make the design
+prettier; give everything a clear process. Audience is mostly Pakistan/India,
+but the language stays English.
+
+**Renamed + rewritten (preview app only):** the product now reads **Starlight**,
+and the word "aura" no longer appears in any visible text of the Vite app.
+Labels: Aura Index -> Star Score, Aura Level -> Level, "Aura Master" ->
+"Legend" (level titles: First Step, Builder, Shining, Standout, Pro, Star,
+Brilliant, Stellar, Spotlight, Legend), Aura Master badge -> "Rising Star",
+"Farm Your Aura" -> "Your profile, in its best light.", "More Aura More
+Respect" -> "Born to Shine", "Aura artwork" -> "ready-made artwork",
+"AuraTool" -> "Starlight". Code moved: `src/aura` -> `src/glow`,
+`src/assets/aura` -> `src/assets/glow`; `AuraRing` -> `ScoreRing`,
+`aura-bg` -> `glow-bg`, JSON-LD marker `data-aura-jsonld` ->
+`data-starlight-jsonld`, `AuraTab` -> `ProfileTab`, `AURA_PRESETS` ->
+`PRESET_SRC`. The entry above still says `src/aura` — that was the old name.
+
+**Friendlier process:** the builder now opens with a four-stage overview
+(You -> Story -> Showcase -> Publish, each with a time estimate), shows a step
+counter and progress bar, and a "Next: ..." hint beside Continue; the landing
+page explains everything in three plain steps and a "Google-ready" section in
+simple words. Hero headline: "Your name deserves a beautiful page."
+
+**Design polish:** starfield on the app background, softer glass panels with
+an accent glow at the base, balanced heading wrapping, smooth scrolling
+(disabled under reduced motion), a conic-gradient ring around the profile
+avatar. Layouts, panels and all working behaviour are unchanged.
+
+**SEO/AEO:** structure unchanged — static indexable meta in `index.html` (new
+brand/title/description), per-view title/description/canonical, WebApplication
++ FAQPage on landing, ProfilePage + Person only on real profiles, 404
+`noindex,follow`, JSON-LD removed on navigation. FAQ answers simplified and
+still mirrored 1:1 in FAQPage. Titles/descriptions still <= 158 chars.
+
+**Environment note:** mid-task the preview host reset its temporary storage:
+`/tmp`, `.git` and the archived baseline were removed while project files
+stayed intact. `.git` was restored from the original remote at the same commit
+(`8aa1c78` on `main`), same branches and remotes, no commits or pushes;
+`public/sample/convert-image-to-webpage.zip` was restored with `git checkout`;
+the baseline archive could not be recovered and the note in
+`docs/clone-conflicts/README.md` was corrected. No repo source changed except
+this appended entry.
+
+**Verified:** `npx tsc -p tsconfig.app.json --noEmit` clean; `npm run build`
+OK (single ~1.12 MB HTML, ~605 KB gzip, images + fonts inlined); headless
+Chrome suite 49/49 checks with 0 runtime errors, including "the word 'aura'
+never appears in visible text" on the landing page, a published profile and
+the demo profile, plus tabs, search, lightbox, editing, 404, mobile drawer,
+overlap/overflow checks. Screenshots reviewed.
+
+**Do not undo:** the Starlight naming and plain-English labels; the rule that
+no "aura" wording returns to visible copy; the no-fake-stats rule; the `.git`
+history restored from the remote.
+
+---
+
+## 2026-12-30 (3) — Rebrand to MyProfile + bigger visual redesign (preview app only)
+
+**Requested (owner, Roman Urdu):** the tool must be named **MyProfile**; the
+design felt boring, so make it more attractive/beautiful. (Building on the
+previous turn: Starlight naming, plain English, clear process.)
+
+**Renamed (preview app):** Starlight -> **MyProfile** everywhere in visible
+copy, the `<title>` / meta, JSON-LD (`WebApplication.name`, `isPartOf.name`),
+the footer credit, the demo activity entries, `metaDescription` wording and
+the landing FAQ. The wordmark is now a gradient tile mark + "My**Profile**"
+(shimmering second half). Storage keys (`starlight.profiles.v1`,
+`starlight.draft.v1`) and the `data-starlight-jsonld` marker were kept
+unchanged on purpose so existing local drafts/pages still load.
+
+**Design changes (visual only; layout structure and behaviour preserved):**
+- Background: four-layer aurora gradient (accent, accent-2, cyan, deep violet)
+  plus a repeating starfield overlay (`glow-bg::before`), richer on purple.
+- Panels: 20px radius, accent hairline along the top edge, deeper glass, soft
+  accent glow at the base.
+- New CSS utilities: `tile` (gradient icon chips), `text-shine` (animated
+  gradient text), `grid-lines`, `animate-marquee`, `animate-floaty-slow`,
+  `animate-spin-slow`; `html { scroll-behavior: smooth }` (turned off under
+  `prefers-reduced-motion`); balanced/pretty text wrapping.
+- Landing rebuilt: live colour-theme switcher (six palettes retint the whole
+  page), tilted hero card with floating Star Score + "Google-ready" cards, a
+  scrolling marquee band, a bento "What you get" showcase, a Google-ready
+  panel with a real snippet preview, a cover-image demo section, and a
+  cinematic final CTA. Same one-h1 structure, same six FAQs mirrored in
+  FAQPage, same no-fake-stats rules.
+- Builder: browser-style frame around the live preview (traffic lights + URL
+  chip), gradient step chips, new header wordmark. Flow is unchanged.
+- Profile: gradient stat tiles with distinct hues per stat, richer active
+  tab, accent hairline under the top bar, extra glow layer in the hero.
+- `index.html`: new brand title/description (same length rules), new noscript
+  summary. No new dependencies, no new remote requests.
+
+**Verified:** `npx tsc -p tsconfig.app.json --noEmit` clean; `npm run build`
+OK (single ~1.15 MB HTML, ~610 KB gzip, images + fonts inlined); headless
+Chrome suite 52/52 checks, 0 runtime errors, including the colour switcher,
+"no aura / Starlight wording in visible text", builder flow, publish, tabs,
+search, lightbox, edit/save, demo page, 404, mobile drawer and overflow
+checks; screenshots of hero, 3-step, showcase, Google-ready and mobile hero
+reviewed.
+
+**Environment note:** `/tmp` was reset again by the preview host during this
+work (test harness only); the project and `.git` were untouched this time.
+The throwaway test harness now lives outside the project under `/home/user`.
+
+**Do not undo:** the MyProfile name, the no-"aura" rule, the storage keys
+(renaming them would orphan local drafts), the honest-stats rules.
+
+### 2026-12-30 — correction to the environment note above
+
+The preview host reset its temporary storage once more after the suite ran;
+this time `.git` and a couple of tracked files (`.env.example`,
+`public/sample/convert-image-to-webpage.zip`) were removed from disk while the
+project files stayed intact. `.git` was restored again from the original
+remote at the same commit (no commits, no pushes), tracked files were restored
+with `git checkout HEAD --`, and `postcss.config.mjs` was deliberately put
+back out of the root (it is archived in `docs/clone-conflicts/` because Vite
+auto-loads it and breaks without `@tailwindcss/postcss`). The sentence above
+saying `.git` was untouched is therefore not accurate for the end of this
+session — everything was restored and the suite was re-run afterwards.
