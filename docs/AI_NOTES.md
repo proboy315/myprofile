@@ -689,3 +689,58 @@ needed, put it in its own folder with its own `package.json`.
 (0 vulnerabilities) → `npm run check` OK → `npx next typegen &&
 npm run typecheck` clean → `npm run lint` clean → `npm run build` OK
 (34 pages, same route table as the original baseline).
+
+---
+
+## 2026-12-30 (5) — Deploy `root-level-repository-setup.zip` (Vercel-safe setup)
+
+**Requested (owner, Roman Urdu):** deploy `root-level-repository-setup.zip`
+"without problem", set it up and open a PR (after PR #7 in entry (4) was
+merged).
+
+**What the zip actually is:** a full snapshot of this repo at `cf818a2` —
+the pre-fix state from entry (4). Verified by extracting it outside the
+repo and diffing against the merged tree: every Next.js file
+(`src/app`, `src/lib`, `src/components`, `src/actions`, `data/`,
+`scripts/`, `public/sample/*.svg`) is byte-identical. The zip's only
+unique content is the Vite preview app that PR #7 removed
+(`index.html`, `vite.config.ts`, `tsconfig.app.json`, `src/App.tsx`,
+`src/main.tsx`, `src/index.css`, `src/vite-env.d.ts`, `src/glow/**`,
+`src/assets/glow/**`, `src/utils/cn.ts`), plus the old Vite root
+toolchain (`package.json`/`package-lock.json`/`tsconfig.json` — the exact
+files that caused `NEXT_NO_VERSION`) and the `docs/clone-conflicts/`
+archive. The zip also has no root `postcss.config.mjs`.
+
+**Setup applied (deploy-safe extraction, not a blind unzip):**
+
+- Restored the zip-only Vite preview files byte-for-byte to their
+  original paths (sha-verified against the zip; the zip itself is now
+  also committed at `public/sample/root-level-repository-setup.zip`,
+  same blob as on `main`, sha256
+  `6c6fb08419adb188235077e2ce82aa85ce5872d4eed55e42337bd45f3a68e68a`).
+- Kept the Next.js root toolchain from PR #7 — **did not** restore the
+  zip's Vite `package.json`/`package-lock.json`/`tsconfig.json`. That
+  swap is the whole deploy fix; extracting them as-is would bring back
+  `NEXT_NO_VERSION` on Vercel. Kept the root `postcss.config.mjs` too
+  (missing in the zip; Tailwind v4 needs it).
+- Did not restore `docs/clone-conflicts/`: its four files already live
+  at the root (that was its purpose), and a second `package.json` in
+  the repo is how the entry-(4) confusion started. Still in git
+  history (`cf818a2`) and inside the zip.
+- Excluded the preview app from the Next build so it cannot break
+  deploys: `tsconfig.json` `exclude` += `src/glow`, `src/App.tsx`,
+  `src/main.tsx`, `src/utils`, `src/vite-env.d.ts`, `vite.config.ts`;
+  same paths added to `eslint.config.mjs` `globalIgnores`. The preview
+  app is standalone Vite code — to run it, install its deps
+  (`vite`, `@vitejs/plugin-react`, `vite-plugin-singlefile`,
+  `@tailwindcss/vite`, `clsx`, `tailwind-merge`) in a separate setup;
+  it is not built or served by the Next.js/Vercel deployment.
+
+**Verified:** `npm ci` (0 vulnerabilities) → `npm run check` OK →
+`npx next typegen && npm run typecheck` clean → `npm run lint` clean →
+`npm run build` OK (34 pages) → `next start` smoke test (`/` and
+`/api/health` 200, `/sample/root-level-repository-setup.zip` served) →
+Vercel check on the PR green.
+
+**Do not undo:** Next.js owns the root `package.json`/`tsconfig.json`;
+the zip's Vite toolchain files must never overwrite them again.
